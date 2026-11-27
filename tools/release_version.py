@@ -10,7 +10,7 @@ def main():
  for name,pattern,replacement in [('src/app.h',r'^#define VERSION "[^"]+"',f'#define VERSION "{version}"'),('worker/main.go',r'^const version = "[^"]+"',f'const version = "{version}"'),('launch.sh',r'^NXT_FILE_VERSION="[^"]+"',f'NXT_FILE_VERSION="{version}"')]:
   p=R/name;s=p.read_text();s,count=re.subn(pattern,lambda _:replacement,s,flags=re.M);assert count==1,(name,count);p.write_text(s)
  p=R/'launch.sh';s=p.read_text();s=re.sub(r'^# NXT Retro File [0-9.]+',f'# NXT Retro File {version}',s,flags=re.M);assert 'sleep 0.3\n' in s and 'sleep '+version+'\n' not in s;p.write_text(s)
- p=R/'worker/web.html';s=p.read_text();s=re.sub(r'v[0-9.]+ · LAN','v'+version+' · LAN',s,count=1);p.write_text(s)
+ p=R/'worker/web.html';s=p.read_text();s=re.sub(r'v[0-9.]+ · (?:LAN|Wi-Fi / USB)','v'+version+' · Wi-Fi / USB',s,count=1);p.write_text(s)
  p=R/'pak.json';meta=json.loads(p.read_text());meta['version']=version;meta['author']='Nguyễn Xuân Thông';p.write_text(json.dumps(meta,ensure_ascii=False,indent=2)+'\n')
  if a.repository:
   assert re.fullmatch(r'[A-Za-z0-9][A-Za-z0-9_.-]*/[A-Za-z0-9][A-Za-z0-9_.-]*',a.repository)

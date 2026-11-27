@@ -24,6 +24,29 @@ python3 tests/rom_launchers.py
 python3 tests/native_smoke.py
 cp build/native-smoke.json build/native-smoke-host.json
 python3 tests/ota_native.py
+NXT_WEB_TOOLS="${RUNNER_TEMP:-$ROOT/build}/nxt-file-web-tests"
+npm install --prefix "$NXT_WEB_TOOLS" --no-package-lock --ignore-scripts playwright@1.62.1
+export NODE_PATH="$NXT_WEB_TOOLS/node_modules"
+"$NXT_WEB_TOOLS/node_modules/.bin/playwright" install-deps chromium
+curl -fLsS --retry 3 -o "$NXT_WEB_TOOLS/chrome.zip" https://storage.googleapis.com/chrome-for-testing-public/151.0.7922.34/linux64/chrome-headless-shell-linux64.zip
+printf '%s  %s\n' 3cfc2bd00d1bafcf8a68dc74c9c92bb7150ddc8d26ade948a776316e1cec4f14 "$NXT_WEB_TOOLS/chrome.zip" | sha256sum -c -
+export NXT_WEB_TOOLS
+python3 - <<'PYCHROME'
+from pathlib import Path
+from zipfile import ZipFile
+import os
+root=Path(os.environ['NXT_WEB_TOOLS'])
+with ZipFile(root/'chrome.zip') as z:
+ z.extractall(root)
+ for info in z.infolist():
+  path=root/info.filename
+  if path.is_file() and (info.external_attr>>16)&0o111:path.chmod((info.external_attr>>16)&0o777)
+PYCHROME
+export NXT_TEST_CHROME="$NXT_WEB_TOOLS/chrome-headless-shell-linux64/chrome-headless-shell"
+node tests/web_e2e.cjs > build/web-e2e.json
+node tests/task_controls_web.cjs > build/transfer-controls-web.json
+node tests/usb_web_e2e.cjs > build/usb-web.json
+
 if [ ! -f "$SDK_CACHE/sdl-dummy/lib/libSDL2.so" ]; then
  tar -xf "$SDK_CACHE/SDL2-2.26.1.tar.gz" -C "$SDK_CACHE"
  mkdir -p "$SDK_CACHE/sdl-dummy-build"
@@ -35,4 +58,5 @@ if [ ! -f "$SDK_CACHE/sdl-dummy/lib/libSDL2.so" ]; then
  )
 fi
 python3 tests/arm64_programs.py --qemu "$(command -v qemu-aarch64)" --sysroot "$SDK_ROOT/aarch64-linux-gnu/libc" --sdl "$SDK_CACHE/sdl-dummy/lib"
+python3 tests/performance_native.py --qemu "$(command -v qemu-aarch64)" --sysroot "$SDK_ROOT/aarch64-linux-gnu/libc" --sdl "$SDK_CACHE/sdl-dummy/lib"
 python3 tools/package.py --out "$ROOT/release"

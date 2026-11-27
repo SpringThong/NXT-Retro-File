@@ -19,7 +19,7 @@ let browser;
   }
   async function incoming(){for(let i=0;i<200;i++){const state=await native('/native/state');if(state.incoming.length)return state.incoming[0];await sleep(20)}throw Error('no incoming upload')}
   await native('/native/share',{enabled:true});const state=await native('/native/state');
-  browser=await chromium.launch({headless:true,executablePath:process.env.NXT_TEST_CHROME||'/usr/bin/chromium',args:['--no-sandbox']});
+  browser=await chromium.launch({headless:true,...(process.env.NXT_TEST_CHROME?{executablePath:process.env.NXT_TEST_CHROME}:{}),args:['--no-sandbox']});
   const page=await browser.newPage(),errors=[];page.on('pageerror',e=>errors.push(e.message));
   await page.goto('http://127.0.0.1:'+lan);await page.locator('#pin').fill(state.pin);await page.locator('#login-form button').click();await page.locator('#app').waitFor({state:'visible'});
   async function select(name,buffer){await page.locator('#files').setInputFiles({name,mimeType:'application/octet-stream',buffer});await page.locator('#upload-dest').selectOption('/Downloads');await page.locator('#send').click()}
@@ -36,7 +36,7 @@ let browser;
   let held,release;
   const hold=new Promise(r=>held=r),gate=new Promise(r=>release=r);
   await page.route('**/api/uploads/*',async route=>{
-   if(route.request().method()==='PUT'&&new URL(route.request().url()).searchParams.get('offset')==='8388608'){held();await gate}
+   if(route.request().method()==='PUT'&&Number(new URL(route.request().url()).searchParams.get('offset'))>0){held();await gate}
    await route.continue();
   });
   await select('resumed.bin',payload);u=await incoming();await native('/native/receive',{id:u.id,accept:true});

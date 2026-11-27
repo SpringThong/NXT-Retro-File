@@ -573,13 +573,21 @@ func (s *Server) restore(id string) error {
 	return nil
 }
 func (s *Server) scanStorage() {
+	if !s.waitForStorageIdle() {
+		return
+	}
 	scan := Scan{}
 	count := 0
+	visited := 0
 	filepath.WalkDir(s.root, func(p string, de os.DirEntry, e error) error {
 		select {
 		case <-s.stop:
 			return filepath.SkipAll
 		default:
+		}
+		visited++
+		if visited%128 == 0 && !s.waitForStorageIdle() {
+			return filepath.SkipAll
 		}
 		if e != nil {
 			return nil
@@ -634,6 +642,39 @@ func (s *Server) scanStorage() {
 	s.mu.Lock()
 	s.scan = scan
 	s.mu.Unlock()
+}
+
+// Counting the whole card competes with receiving/copying for the same SD.
+// Pause this optional background work while user data is moving; cancellation
+// and shutdown stay responsive because no application mutex is held here.
+func (s *Server) waitForStorageIdle() bool {
+	for {
+		s.mu.Lock()
+		busy := false
+		for _, u := range s.uploads {
+			if u.State == "accepted" && (u.Busy || u.Offset < u.Size) {
+				busy = true
+				break
+			}
+		}
+		if !busy {
+			for _, t := range s.tasks {
+				if t.State == "running" || t.State == "queued" {
+					busy = true
+					break
+				}
+			}
+		}
+		s.mu.Unlock()
+		if !busy {
+			return true
+		}
+		select {
+		case <-s.stop:
+			return false
+		case <-time.After(250 * time.Millisecond):
+		}
+	}
 }
 
 // Retain a JSON import reference for source-level schema checks.

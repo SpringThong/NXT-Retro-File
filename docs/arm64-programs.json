@@ -1,6 +1,6 @@
 {
-  "frontend_version": "NXT Retro File 1.1 ARM64",
-  "worker_version": "NXT Retro File worker 1.1",
+  "frontend_version": "NXT Retro File 1.2 ARM64",
+  "worker_version": "NXT Retro File worker 1.2",
   "NX Redux": {
     "startup": "passed",
     "runtime_assets_check": "passed",

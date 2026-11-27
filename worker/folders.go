@@ -133,25 +133,28 @@ func (s *Server) folderRoutes(w http.ResponseWriter, r *http.Request) bool {
 			fail(w, errors.New("Thư mục chưa được chấp nhận"))
 			return true
 		}
-		for _, u := range s.uploads {
-			if u.ParentID == g.ID && u.Relative == v.Path {
-				out := *u
-				s.mu.Unlock()
-				reply(w, map[string]any{"upload": out, "ticket": out.Ticket})
-				return true
+		if g.entryLookup == nil {
+			g.entryLookup = make(map[string]FolderEntry, len(g.Entries))
+			g.childLookup = map[string]string{}
+			for _, entry := range g.Entries {
+				g.entryLookup[entry.Path] = entry
+			}
+			for _, child := range s.uploads {
+				if child.ParentID == g.ID {
+					g.childLookup[child.Relative] = child.ID
+				}
 			}
 		}
-		var entry *FolderEntry
-		for _, e := range g.Entries {
-			if e.Path == v.Path && !e.Directory {
-				copy := e
-				entry = &copy
-				break
-			}
+		if child := s.uploads[g.childLookup[v.Path]]; child != nil {
+			out := *child
+			s.mu.Unlock()
+			reply(w, map[string]any{"upload": out, "ticket": out.Ticket})
+			return true
 		}
+		entry, approved := g.entryLookup[v.Path]
 		root := g.Root
 		s.mu.Unlock()
-		if entry == nil {
+		if !approved || entry.Directory {
 			fail(w, errors.New("Tệp không nằm trong danh sách đã duyệt"))
 			return true
 		}
@@ -173,6 +176,7 @@ func (s *Server) folderRoutes(w http.ResponseWriter, r *http.Request) bool {
 		f.Close()
 		s.mu.Lock()
 		s.uploads[u.ID] = u
+		g.childLookup[entry.Path] = u.ID
 		s.persistUploadsLocked(u)
 		s.mu.Unlock()
 		reply(w, map[string]any{"upload": u, "ticket": u.Ticket})
@@ -200,18 +204,17 @@ func (s *Server) folderRoutes(w http.ResponseWriter, r *http.Request) bool {
 				fail(w, errors.New("Thư mục chưa được nhận"))
 				return true
 			}
+			done := map[string]bool{}
+			for _, child := range s.uploads {
+				if child.ParentID == g.ID && child.State == "done" {
+					done[child.Relative] = true
+				}
+			}
 			for _, e := range g.Entries {
 				if e.Directory {
 					continue
 				}
-				found := false
-				for _, u := range s.uploads {
-					if u.ParentID == g.ID && u.Relative == e.Path && u.State == "done" {
-						found = true
-						break
-					}
-				}
-				if !found {
+				if !done[e.Path] {
 					fail(w, errors.New("Chưa gửi đủ tệp trong thư mục"))
 					return true
 				}

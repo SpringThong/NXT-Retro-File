@@ -1,0 +1,27 @@
+{
+  "host": {
+    "avg_render_ms": 3.316,
+    "max_render_ms": 5.513,
+    "scope": "software raster benchmark, not physical handheld FPS"
+  },
+  "ARM64 QEMU": {
+    "avg_render_ms": 3.638,
+    "max_render_ms": 23.983,
+    "scope": "software raster benchmark, not physical handheld FPS"
+  },
+  "directory_stall": {
+    "avg_input_draw_ms": 2.902,
+    "max_input_draw_ms": 27.755,
+    "backend_directory_delay_ms": 1300,
+    "scope": "host UI with intentionally delayed private API"
+  },
+  "control_stall": {
+    "avg_input_draw_ms": 2.699,
+    "max_input_draw_ms": 24.189,
+    "backend_directory_delay_ms": 1300,
+    "scope": "host UI with intentionally delayed private API",
+    "queue_ms": 0.018,
+    "backend_control_delay_ms": 1200,
+    "pending_command_drained_on_exit": true
+  }
+}

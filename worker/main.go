@@ -26,12 +26,14 @@ import (
 	"time"
 )
 
-const version = "1.1"
+const version = "1.2"
 
 //go:embed web.html
 var webPage []byte
 
 type Upload struct {
+	entryLookup map[string]FolderEntry
+	childLookup map[string]string
 	Directory   bool          `json:"directory,omitempty"`
 	Entries     []FolderEntry `json:"-"`
 	ParentID    string        `json:"parent_id,omitempty"`
@@ -75,6 +77,8 @@ type Server struct {
 	mu                     sync.Mutex
 	fsMu                   sync.Mutex
 	enabled                bool
+	usbOnly                bool
+	usbProbe               func() WiredStatus
 	pin                    string
 	token                  string
 	localPort              int
@@ -138,6 +142,7 @@ func newServer(root, data string) (*Server, error) {
 		data = resolved
 	}
 	s := &Server{rom: profile, root: root, rootFD: fd, data: data, uploads: map[string]*Upload{}, sessions: map[string]Session{}, attempts: map[string][]time.Time{}, jobs: make(chan *Task, 16), stop: make(chan struct{}), token: randomID()}
+	s.usbProbe = func() WiredStatus { return probeWired("/sys", "/proc") }
 	pinBytes := make([]byte, 4)
 	rand.Read(pinBytes)
 	pin := uint32(pinBytes[0])<<24 | uint32(pinBytes[1])<<16 | uint32(pinBytes[2])<<8 | uint32(pinBytes[3])
@@ -189,8 +194,9 @@ func (s *Server) middleware(native bool) http.Handler {
 		} else {
 			s.mu.Lock()
 			enabled := s.enabled
+			usbOnly := s.usbOnly
 			s.mu.Unlock()
-			if !enabled {
+			if !enabled || (usbOnly && !loopbackPeer(r.RemoteAddr)) {
 				http.Error(w, "Chia sẻ đang tắt trên máy.", 403)
 				return
 			}
@@ -303,15 +309,41 @@ func (s *Server) route(w http.ResponseWriter, r *http.Request, native bool) {
 	case p == "/native/state" && r.Method == "GET":
 		s.state(w)
 		return
+	case p == "/native/wired" && r.Method == "GET":
+		s.wiredState(w)
+		return
 	case p == "/native/share" && r.Method == "POST":
 		var v struct {
-			Enabled bool `json:"enabled"`
-			Rotate  bool `json:"rotate"`
+			Enabled bool   `json:"enabled"`
+			Rotate  bool   `json:"rotate"`
+			Mode    string `json:"mode"`
 		}
 		if !decode(w, r, &v) {
 			return
 		}
+		if v.Mode != "" && v.Mode != "wifi" && v.Mode != "usb" {
+			fail(w, errors.New("Chế độ truyền không hợp lệ"))
+			return
+		}
+		if v.Enabled && v.Mode == "usb" && !s.wiredStatus().Available {
+			fail(w, errors.New("ROM chưa có ADB hoạt động. Xem hướng dẫn USB trên màn hình."))
+			return
+		}
 		s.mu.Lock()
+		nextUSB := v.Mode == "usb"
+		if v.Mode == "" && (v.Rotate || !v.Enabled) {
+			nextUSB = s.usbOnly
+		}
+		if nextUSB != s.usbOnly {
+			for _, u := range s.uploads {
+				if u.Busy || (u.State == "accepted" && u.Offset < u.Size) {
+					s.mu.Unlock()
+					fail(w, errors.New("Hoàn tất hoặc tạm dừng lượt truyền trước khi đổi Wi-Fi/USB."))
+					return
+				}
+			}
+		}
+		s.usbOnly = nextUSB
 		s.enabled = v.Enabled
 		if v.Rotate {
 			b := make([]byte, 4)
@@ -498,29 +530,34 @@ func urlPathEscape(v string) string {
 func (s *Server) state(w http.ResponseWriter) {
 	ota := s.otaSnapshot()
 	disk := s.disk()
+	ips := localIPs()
 	s.mu.Lock()
-	defer s.mu.Unlock()
-	incoming := []*Upload{}
+	incoming := []Upload{}
 	for _, u := range s.uploads {
 		if u.ParentID == "" && (u.State == "pending" || u.State == "accepted" || u.State == "paused" || u.State == "error") {
-			incoming = append(incoming, u)
+			out := *u
+			out.Fingerprint = "" // Resume identity can contain the entire folder manifest.
+			incoming = append(incoming, out)
 		}
 	}
 	sort.Slice(incoming, func(i, j int) bool { return incoming[i].ID < incoming[j].ID })
-	reply(w, map[string]any{"revision": s.revision, "version": version, "disk": disk, "share": s.enabled, "pin": s.pin, "port": s.lanPort, "ips": localIPs(), "incoming": incoming, "tasks": s.visibleTasksLocked(), "scan": s.scan, "ota": ota})
+	out := map[string]any{"revision": s.revision, "version": version, "disk": disk, "share": s.enabled, "usb_only": s.usbOnly, "pin": s.pin, "port": s.lanPort, "ips": ips, "incoming": incoming, "tasks": s.visibleTasksLocked(), "scan": s.scan, "ota": ota}
+	s.mu.Unlock()
+	reply(w, out)
 }
 func (s *Server) publicState(w http.ResponseWriter) {
 	disk := s.disk()
 	s.mu.Lock()
-	defer s.mu.Unlock()
-	reply(w, map[string]any{"version": version, "disk": disk, "tasks": s.visibleTasksLocked(), "share": s.enabled})
+	out := map[string]any{"version": version, "disk": disk, "tasks": s.visibleTasksLocked(), "share": s.enabled, "usb_only": s.usbOnly, "max_chunk": 32 * 1024 * 1024}
+	s.mu.Unlock()
+	reply(w, out)
 }
 
-func (s *Server) visibleTasksLocked() []*Task {
-	visible := []*Task{}
+func (s *Server) visibleTasksLocked() []Task {
+	visible := []Task{}
 	for _, t := range s.tasks {
 		if t.State != "canceled" {
-			visible = append(visible, t)
+			visible = append(visible, *t)
 		}
 	}
 	return visible

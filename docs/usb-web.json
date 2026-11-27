@@ -1,0 +1,14 @@
+{
+  "transport": "TCP forwarding fixture for the ADB browser path",
+  "physical_usb_tested": false,
+  "PIN_required": true,
+  "device_approval": true,
+  "transfer_40MiB_SHA256": true,
+  "adaptive_chunks": [
+    1048576,
+    33554432,
+    7340032
+  ],
+  "disable_closes_access": true,
+  "javascript_errors": []
+}

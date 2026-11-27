@@ -1,19 +1,19 @@
 === RUN   TestOTABuiltPackages
 === RUN   TestOTABuiltPackages/NX_Redux
-    ota_test.go:432: Final ZIP staging, ROM/architecture/checksums, file transaction and QR bytes passed: NXT_Retro_File_v1.1_BrickPro_NXRedux.zip 38 files
+    ota_test.go:432: Final ZIP staging, ROM/architecture/checksums, file transaction and QR bytes passed: NXT_Retro_File_v1.2_BrickPro_NXRedux.zip 38 files
 === RUN   TestOTABuiltPackages/NextUI
-    ota_test.go:432: Final ZIP staging, ROM/architecture/checksums, file transaction and QR bytes passed: NXT_Retro_File_v1.1_BrickPro_NextUI.zip 38 files
+    ota_test.go:432: Final ZIP staging, ROM/architecture/checksums, file transaction and QR bytes passed: NXT_Retro_File_v1.2_BrickPro_NextUI.zip 38 files
 === RUN   TestOTABuiltPackages/Stock
-    ota_test.go:432: Final ZIP staging, ROM/architecture/checksums, file transaction and QR bytes passed: NXT_Retro_File_v1.1_BrickPro_Stock.zip 39 files
+    ota_test.go:432: Final ZIP staging, ROM/architecture/checksums, file transaction and QR bytes passed: NXT_Retro_File_v1.2_BrickPro_Stock.zip 39 files
 === RUN   TestOTABuiltPackages/muOS
-    ota_test.go:432: Final ZIP staging, ROM/architecture/checksums, file transaction and QR bytes passed: NXT_Retro_File_v1.1_BrickPro_muOS.zip 41 files
+    ota_test.go:432: Final ZIP staging, ROM/architecture/checksums, file transaction and QR bytes passed: NXT_Retro_File_v1.2_BrickPro_muOS.zip 41 files
 === RUN   TestOTABuiltPackages/KNULLI
-    ota_test.go:432: Final ZIP staging, ROM/architecture/checksums, file transaction and QR bytes passed: NXT_Retro_File_v1.1_BrickPro_KNULLI.zip 39 files
+    ota_test.go:432: Final ZIP staging, ROM/architecture/checksums, file transaction and QR bytes passed: NXT_Retro_File_v1.2_BrickPro_KNULLI.zip 39 files
 --- PASS: TestOTABuiltPackages (1.93s)
-    --- PASS: TestOTABuiltPackages/NX_Redux (0.40s)
-    --- PASS: TestOTABuiltPackages/NextUI (0.38s)
-    --- PASS: TestOTABuiltPackages/Stock (0.36s)
-    --- PASS: TestOTABuiltPackages/muOS (0.40s)
-    --- PASS: TestOTABuiltPackages/KNULLI (0.39s)
+    --- PASS: TestOTABuiltPackages/NX_Redux (0.35s)
+    --- PASS: TestOTABuiltPackages/NextUI (0.34s)
+    --- PASS: TestOTABuiltPackages/Stock (0.41s)
+    --- PASS: TestOTABuiltPackages/muOS (0.34s)
+    --- PASS: TestOTABuiltPackages/KNULLI (0.49s)
 PASS
-ok  	nxtretrofile/worker	1.935s
+ok  	nxtretrofile/worker	1.936s

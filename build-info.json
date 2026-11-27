@@ -1,6 +1,6 @@
 {
   "app": "NXT Retro File",
-  "version": "1.1",
+  "version": "1.2",
   "base": "0.3.1-Fix1",
   "profiles": [
     {

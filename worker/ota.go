@@ -295,31 +295,44 @@ func (s *Server) otaCheck() error {
 			return
 		}
 		s.otaMu.Lock()
-		s.otaAsset = selected
-		s.ota.Latest = latest
-		s.ota.Published = release.Published
-		s.ota.Notes = notes
-		s.ota.Available = available
-		s.ota.Size = selected.Size
-		s.ota.Done = 0
-		s.otaCancel = nil
-		if available {
-			s.ota.State = "available"
-			s.ota.Message = "Có bản mới. Đọc thay đổi rồi bấm Y để tải."
-		} else {
-			s.ota.State = "current"
-			s.ota.Message = "Bạn đang dùng phiên bản mới nhất."
-		}
-		savedStatus, savedAsset := s.ota, s.otaAsset
-
+		next := s.ota
 		s.otaMu.Unlock()
+		next.Latest = latest
+		next.Published = release.Published
+		next.Notes = notes
+		next.Available = available
+		next.Size = selected.Size
+		next.Done = 0
 		if available {
-			os.MkdirAll(s.otaDir(), 0700)
-			atomicJSON(filepath.Join(s.otaDir(), "release.json"), struct {
-				Status OTAStatus   `json:"status"`
-				Asset  githubAsset `json:"asset"`
-			}{savedStatus, savedAsset})
+			next.State = "available"
+			next.Message = "Có bản mới. Đọc thay đổi rồi bấm Y để tải."
+		} else {
+			next.State = "current"
+			next.Message = "Bạn đang dùng phiên bản mới nhất."
 		}
+		// Publish availability only after the full release notes are durable.
+		// Otherwise a fast download/reopen can outrun this background write.
+		if available {
+			if e = os.MkdirAll(s.otaDir(), 0700); e == nil {
+				e = atomicJSON(filepath.Join(s.otaDir(), "release.json"), struct {
+					Status OTAStatus   `json:"status"`
+					Asset  githubAsset `json:"asset"`
+				}{next, selected})
+			}
+			if e != nil {
+				s.otaCheckFail(ctx, e)
+				return
+			}
+		}
+		if ctx.Err() != nil {
+			s.otaCheckFail(ctx, ctx.Err())
+			return
+		}
+		s.otaMu.Lock()
+		s.ota = next
+		s.otaAsset = selected
+		s.otaCancel = nil
+		s.otaMu.Unlock()
 
 	}()
 	return nil

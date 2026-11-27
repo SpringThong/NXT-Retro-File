@@ -1,10 +1,20 @@
-# NXT Retro File 1.1 — TrimUI Brick Pro
+# NXT Retro File 1.2 — TrimUI Brick Pro
 
-NXT Retro File 1.1 adds GitHub Releases OTA with complete scrollable release notes and author/donation pages. Author: **Nguyễn Xuân Thông**; email **nxthong1401@gmail.com**; Zalo/MoMo **0339838267**. The supplied bank QR is unchanged in `assets/donate-qr.png`.
+NXT Retro File 1.1 added GitHub Releases OTA with complete scrollable release notes and author/donation pages. Author: **Nguyễn Xuân Thông**; email **nxthong1401@gmail.com**; Zalo/MoMo **0339838267**. The supplied bank QR is unchanged in `assets/donate-qr.png`.
 
 The default public OTA source is **SpringThong/NXT-Retro-File**. See **OTA_GITHUB.md** for initial repository/Release setup and automatic builds. Install 1.1 manually once; later stable Releases supply ROM-specific ZIPs and the release description shown on-device. No GitHub credentials are shipped.
 
 The user-confirmed 0.3.1 Fix1 startup fix, 1.0 ROM profiles, file operations, media/document previews and separate pause/resume/cancel controls are retained. See **HUONG_DAN_VI.md** and `packaging/profiles.json` for exact paths. KNULLI extracts to SHARE; other ROMs to the card root.
+
+## Version 1.2: transfer performance and Windows USB
+
+Version 1.2 removes SD metadata flushes at progress-only HTTP boundaries, coalesces short network reads into a reusable 256 KiB buffer, negotiates 1–32 MiB transfer windows and pauses optional card scans during active transfers/copies. Resume still reconciles staging size; approval/control/finish remain durable and final file synchronization is retained.
+
+Native status omits large folder identities and serializes snapshots after releasing the transfer mutex. Pause/resume/cancel use the background I/O thread, so stalled control requests do not block input/rendering. Idle redraws are reduced and native task rows show received MB/s and ETA.
+
+At **Transfer → X**, Windows USB mode uses the ROM's existing ADB through TCP forwarding. Get the USB Windows ZIP in Releases, install official Android Platform Tools, and run `Start_USB_Windows.bat` on the PC. See `companion/HUONG_DAN_USB.md`. This is a browser transfer over USB, not a mounted USB disk. No gadget/kernel/mount/ROM configuration is changed. ADB support and Windows recognition are required; unsupported ROMs are reported clearly.
+
+USB mode accepts only loopback peers on the shared endpoint, retains PIN/session and on-device approval, and leaves native APIs private. Tests exercise a real browser/worker through a TCP-forwarding fixture plus network-peer refusal; they do not claim physical USB or Wi-Fi measurements.
 
 ## Build and release
 
@@ -79,7 +89,7 @@ NXT_TEST_CHROME=/path/chrome-headless-shell node tests/task_controls_web.cjs
 
 Tests cover confinement, auth/CSRF, approval, paused uploads, resume, collisions, copy/move/trash/restore, ZIP extraction, range downloads, .pak install/update/hash failure/ROM refusal, executable-preserving rollback, interrupted commit recovery, inode-pinned preview, nested folder transfer and restart. Native smoke tests call the real control dispatcher for Settings/sidebar/L1/MENU, font/layout/theme, directory selection/creation and viewers. Browser integration uses the served companion page to select a real folder, create/browse a custom destination, approve once with a handheld destination override, and compare received bytes.
 
-`build-info.json`, `validation.json` and docs/ contain release evidence. Fixture snapshots are native renders, not physical handheld screenshots. Loopback throughput is not a Wi-Fi benchmark. These 1.1 builds have not been tested on every physical firmware.
+`build-info.json`, `validation.json` and docs/ contain release evidence. Fixture snapshots are native renders, not physical handheld screenshots. Loopback throughput is not a Wi-Fi benchmark. These 1.2 builds have not been tested on every physical firmware.
 
 ## Remaining scope
 

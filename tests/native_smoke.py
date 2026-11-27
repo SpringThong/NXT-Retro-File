@@ -35,6 +35,7 @@ with tempfile.TemporaryDirectory() as td:
    if expected:
     for x in expected:assert x in proc.stdout,(name,x,proc.stdout)
    im=Image.open(out/(name+'.bmp'));assert im.size==(1024,768);im.save(out/(name+'.png'));report[name]=proc.stdout.strip()
+  run('usb_status','x',screen='share',expected=['modal=24'])
   run('settings_dpad','left,down,down,down,down,down,a',expected=['view=5','nav=0'])
   run('settings_l1','l1',expected=['view=5'])
   run('settings_theme','menu,a',expected=['view=5','dark=1'])

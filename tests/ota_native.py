@@ -6,12 +6,13 @@ from PIL import Image
 import hashlib,json,os,re,subprocess,tempfile,threading
 R=Path(__file__).resolve().parents[1]
 def main():
- notes='BẢN CẬP NHẬT 1.2\n\nTHAY ĐỔI ĐẦU\n'+''.join(f'{i}. Sửa lỗi tiếng Việt, quản lý tệp và cập nhật OTA. Nội dung đầy đủ của mục {i}.\n' for i in range(1,81))+'\nTHAY ĐỔI CUỐI — KHÔNG BỊ CẮT\n'
- ota={'state':'available','current':'1.1','latest':'1.2','rom':'NX Redux','repository':'SpringThong/NXT-Retro-File','published':'2026-11-28T10:30:00Z','notes':notes,'message':'Có bản mới. Đọc thay đổi trước khi cập nhật.','error':'','size':12345678,'done':0,'available':True}
+ notes='BẢN CẬP NHẬT 1.3\n\nTHAY ĐỔI ĐẦU\n'+''.join(f'{i}. Sửa lỗi tiếng Việt, quản lý tệp và cập nhật OTA. Nội dung đầy đủ của mục {i}.\n' for i in range(1,81))+'\nTHAY ĐỔI CUỐI — KHÔNG BỊ CẮT\n'
+ ota={'state':'available','current':'1.2','latest':'1.3','rom':'NX Redux','repository':'SpringThong/NXT-Retro-File','published':'2026-11-28T10:30:00Z','notes':notes,'message':'Có bản mới. Đọc thay đổi trước khi cập nhật.','error':'','size':12345678,'done':0,'available':True}
  class Handler(BaseHTTPRequestHandler):
   def log_message(self,*a):pass
   def do_GET(self):
-   if self.path=='/native/state':v={'revision':0,'disk':{'total':32000000000,'free':20000000000,'available':19000000000,'readonly':False},'share':False,'pin':'123456','port':8080,'ips':[],'incoming':[],'tasks':[],'scan':{'counts':[0]*6,'bytes':[0]*6,'complete':True,'files':0},'ota':ota}
+   if self.path=='/native/wired':v={'available':True,'connected':True,'message':'Phát hiện ADB của ROM. Cắm cáp dữ liệu và chạy script trên PC.','device_port':8080}
+   elif self.path=='/native/state':v={'revision':0,'disk':{'total':32000000000,'free':20000000000,'available':19000000000,'readonly':False},'share':False,'pin':'123456','port':8080,'ips':[],'incoming':[],'tasks':[],'scan':{'counts':[0]*6,'bytes':[0]*6,'complete':True,'files':0},'ota':ota}
    else:v={'entries':[],'total':0,'bytes':0}
    body=json.dumps(v,ensure_ascii=False).encode();self.send_response(200);self.send_header('Content-Type','application/json');self.send_header('Content-Length',str(len(body)));self.end_headers();self.wfile.write(body)
   def do_POST(self):self.send_response(200);self.end_headers();self.wfile.write(b'{"ok":true}')
@@ -42,6 +43,8 @@ def main():
    assert 'modal=23' in run('about_author',info)
    run('about_donate',info+',r1');run('about_donate_zoom',info+',r1,x')
    expected=(R/'packaging/donate-qr.sha256').read_text().strip();got=hashlib.sha256((R/'assets/donate-qr.png').read_bytes()).hexdigest();assert expected==got
+   assert 'modal=24' in run('usb_windows','left,down,down,a,x')
+   report['usb_windows_screen']=True
    report['about_qr_original_bytes']=True;report['donate_qr_sha256']=got
  finally:server.shutdown();server.server_close();thread.join()
  (R/'build/ota-native.json').write_text(json.dumps(report,ensure_ascii=False,indent=2)+'\n');print(json.dumps(report,ensure_ascii=False,indent=2))

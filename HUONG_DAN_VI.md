@@ -1,6 +1,6 @@
-# NXT Retro File 1.1 — TrimUI Brick Pro
+# NXT Retro File 1.2 — TrimUI Brick Pro
 
-Nâng từ bản 0.3.1 Fix1 đã sửa khởi động; giữ tính năng quản lý tệp, xem trước, PDF/EPUB, ZIP/RAR, Wi-Fi và menu Tạm dừng/Tiếp tục/Hủy. Bản 1.1 thêm OTA qua GitHub Releases và mục Thông tin & Donate. Mỗi gói có cấu hình và tệp mở riêng cho ROM.
+Nâng từ bản 0.3.1 Fix1 đã sửa khởi động; giữ tính năng quản lý tệp, xem trước, PDF/EPUB, ZIP/RAR, Wi-Fi và menu Tạm dừng/Tiếp tục/Hủy. Bản 1.2 tối ưu luồng nhận file lớn, giảm tải cho thẻ/giao diện và thêm truyền USB với Windows qua ADB của ROM. Mỗi gói có cấu hình và tệp mở riêng cho ROM.
 
 ## Chép đúng gói và đúng đường dẫn
 
@@ -18,7 +18,19 @@ NextUI/NX Redux mở từ Tools; Stock mở từ Apps; muOS mở từ Applicatio
 
 Cài ZIP ứng dụng trong File chỉ nhận cấu trúc thư mục đúng ROM hiện tại, kiểm tra ROM và sao lưu trước khi cài. Gói KNULLI có shortcut .sh nằm ngoài thư mục payload cần chép đầy đủ bằng công cụ của ROM; bộ cài trong File không tự cài tệp ngoài thư mục giao dịch. Đây là giới hạn của bộ cài ZIP, không ảnh hưởng xem/giải nén dữ liệu.
 
-Bản 1.1 có kiểm tra phần mềm/giả lập và mô hình khởi động theo từng ROM; chưa xác nhận trực tiếp trên cả năm ROM của máy thật. Khi lỗi, lấy data/launch.log, worker.log, startup-report.txt và integrity.log trong thư mục app của đúng ROM.
+Bản 1.2 có kiểm tra phần mềm/giả lập và mô hình khởi động theo từng ROM; chưa xác nhận trực tiếp trên cả năm ROM của máy thật. Khi lỗi, lấy data/launch.log, worker.log, startup-report.txt và integrity.log trong thư mục app của đúng ROM.
+
+## Wi-Fi và tốc độ file lớn trong 1.2
+
+Bật chia sẻ trong mục Truyền file rồi gửi như cũ. Trang gửi tự điều chỉnh cỡ khối; trên Brick xem MB/s ngay ở Truyền file/thanh tác vụ, hoặc **START** để xem tiến độ và thời gian còn lại. Tốc độ này lấy từ dữ liệu Brick thực nhận. Mất kết nối vẫn có thể tiếp tục; Tạm dừng và Hủy giữ hai chức năng riêng biệt.
+
+App giảm ghi hồ sơ truyền lặp, gom ghi bằng bộ đệm nhỏ và tạm nhường việc quét thẻ cho truyền/chép. Không có số MB/s máy thật được bảo đảm: Wi-Fi, vị trí máy, nguồn gửi và thẻ vẫn ảnh hưởng kết quả.
+
+## Truyền USB với Windows
+
+Ở **Truyền file → X**, xem trạng thái ADB của ROM, cắm cáp USB dữ liệu và **A Bật truyền USB**. Trên PC tải gói USB Windows trong Release, cài Android Platform Tools chính thức rồi chạy `Start_USB_Windows.bat`. Mở `http://127.0.0.1:18080`, nhập PIN trên Brick và gửi như qua Wi-Fi. Không cần cùng mạng.
+
+Đây là chuyển tiếp mạng qua ADB, không hiện thẻ như ổ USB trong File Explorer. Cần ADB của ROM và driver/thiết bị được Windows nhận. App không tự thay cấu hình USB, xuất thiết bị khối hay cài driver; nếu ROM thiếu ADB, màn hình sẽ báo. Xem `companion/HUONG_DAN_USB.md` trong Source hoặc `HUONG_DAN_USB.md` trong ZIP USB Windows. **Y** tại hộp USB chuyển sang Wi-Fi; hoàn tất/tạm dừng lượt truyền trước khi đổi đường kết nối.
 
 ## OTA và nội dung thay đổi
 
@@ -165,4 +177,4 @@ Bộ cài ZIP thông thường không thay chính NXT Retro File khi đang chạ
 - `check-startup.sh` kiểm tra tệp, tài nguyên và khả năng nạp chương trình. Không cần core ngoài gói.
 - Đã kiểm tra backend/race detector, frontend ARM64 giả lập, PDF chữ/trang ảnh, EPUB tiếng Việt/cỡ chữ, RAR4/RAR5/solid, giải nén ZIP dữ liệu thường, xóa và thùng rác, truyền 64 MiB có đối chiếu SHA-256/nối tiếp và trang web gửi nguyên thư mục.
 - Bài đo render là cùng môi trường QEMU; thử độ phản hồi có cố tình trì hoãn bộ xử lý. Đây không phải FPS màn hình hay độ trễ nút vật lý trên Brick.
-- Ảnh trong mã nguồn là render native với dữ liệu thử. **Các gói 1.1 chưa được thử trực tiếp trên tất cả ROM của máy thật**; vẫn cần xác nhận phím, SDL/âm thanh, Wi-Fi, hiệu năng và ngủ/thức trên Brick.
+- Ảnh trong mã nguồn là render native với dữ liệu thử. **Các gói 1.2 chưa được thử trực tiếp trên tất cả ROM của máy thật**; vẫn cần xác nhận phím, SDL/âm thanh, Wi-Fi, hiệu năng và ngủ/thức trên Brick.

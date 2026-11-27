@@ -131,9 +131,9 @@ func TestOTAAllROMPackagesPreserveCompleteNotes(t *testing.T) {
 		t.Run(rom, func(t *testing.T) {
 			t.Setenv("NXT_FILE_ROM", rom)
 			r := newRig(t)
-			payload := otaTestZip(t, r.s, "1.2", nil)
+			payload := otaTestZip(t, r.s, "1.3", nil)
 			notes := strings.Repeat("- Thay đổi tiếng Việt: Nguyễn Xuân Thông, tạm dừng, khôi phục.\n", 1000) + "DÒNG CUỐI KHÔNG BỊ CẮT"
-			release := otaTestRelease(r.s, "1.2", notes, payload)
+			release := otaTestRelease(r.s, "1.3", notes, payload)
 			otaHTTP(t, r.s, serveOTA(r.s, release, payload))
 			if e := r.s.otaCheck(); e != nil {
 				t.Fatal(e)
@@ -153,7 +153,7 @@ func TestOTAAllROMPackagesPreserveCompleteNotes(t *testing.T) {
 				t.Fatal(status.Error)
 			}
 			plan, e := readOTAPlan(r.s.appDir(), "pending.json")
-			if e != nil || plan.Version != "1.2" || plan.ROM != r.s.rom.Key {
+			if e != nil || plan.Version != "1.3" || plan.ROM != r.s.rom.Key {
 				t.Fatal(plan, e)
 			}
 			// Reopen state using the same private data: both package and notes survive.
@@ -168,15 +168,15 @@ func TestOTAMissingNotesWrongROMAndDigestFailClosed(t *testing.T) {
 	for _, kind := range []string{"notes", "asset", "digest", "rom", "arch"} {
 		t.Run(kind, func(t *testing.T) {
 			r := newRig(t)
-			payload := otaTestZip(t, r.s, "1.2", func(m map[string][]byte) {
+			payload := otaTestZip(t, r.s, "1.3", func(m map[string][]byte) {
 				if kind == "rom" {
-					m["build-info.json"] = []byte(`{"app":"NXT Retro File","version":"1.2","rom":"Stock","architecture":"aarch64"}`)
+					m["build-info.json"] = []byte(`{"app":"NXT Retro File","version":"1.3","rom":"Stock","architecture":"aarch64"}`)
 				}
 				if kind == "arch" {
 					m["nxt-file.elf"][18] = 62
 				}
 			})
-			release := otaTestRelease(r.s, "1.2", "- Cập nhật rõ ràng.", payload)
+			release := otaTestRelease(r.s, "1.3", "- Cập nhật rõ ràng.", payload)
 			switch kind {
 			case "notes":
 				release.Body = ""
@@ -205,8 +205,8 @@ func TestOTAMissingNotesWrongROMAndDigestFailClosed(t *testing.T) {
 }
 func TestOTACancelDownloadDoesNotChangeLiveFiles(t *testing.T) {
 	r := newRig(t)
-	payload := otaTestZip(t, r.s, "1.2", nil)
-	release := otaTestRelease(r.s, "1.2", "- Hủy tải vẫn giữ bản cũ.", payload)
+	payload := otaTestZip(t, r.s, "1.3", nil)
+	release := otaTestRelease(r.s, "1.3", "- Hủy tải vẫn giữ bản cũ.", payload)
 	started := make(chan struct{})
 	otaHTTP(t, r.s, func(w http.ResponseWriter, q *http.Request) {
 		if strings.HasPrefix(q.URL.Path, "/repos/") {
@@ -243,7 +243,7 @@ func makeOTAPlanFixture(t *testing.T, rom string) (string, otaPlan, map[string][
 	app := filepath.Join(t.TempDir(), "App")
 	os.MkdirAll(filepath.Join(app, "data", "ota"), 0700)
 	old := map[string][]byte{"assets/a.txt": []byte("original A"), "assets/b.txt": []byte("original B"), "launch.sh": []byte("old launcher")}
-	p := otaPlan{Version: "1.2", ROM: rom}
+	p := otaPlan{Version: "1.3", ROM: rom}
 	newFiles := map[string][]byte{"assets/a.txt": []byte("new A"), "assets/b.txt": []byte("new B"), "assets/new.txt": []byte("new only"), "launch.sh": []byte("new launcher")}
 	if rom == "knulli" {
 		old["@knulli-entry"] = []byte("old entry")
@@ -336,11 +336,11 @@ func TestOTAApplyFailureRollsBack(t *testing.T) {
 }
 func TestOTAApplyRequiresIdleAndFreezesNewWrites(t *testing.T) {
 	r := newRig(t)
-	payload := otaTestZip(t, r.s, "1.2", nil)
+	payload := otaTestZip(t, r.s, "1.3", nil)
 	os.MkdirAll(r.s.otaDir(), 0700)
 	zipPath := filepath.Join(r.s.otaDir(), "fixture.zip")
 	os.WriteFile(zipPath, payload, 0600)
-	if e := r.s.prepareOTA(context.Background(), zipPath, "1.2"); e != nil {
+	if e := r.s.prepareOTA(context.Background(), zipPath, "1.3"); e != nil {
 		t.Fatal(e)
 	}
 	r.s.otaMu.Lock()

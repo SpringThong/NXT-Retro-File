@@ -1,10 +1,10 @@
 #!/bin/sh
-# NXT Retro File 1.1 — TrimUI Brick Pro, per-ROM package.
+# NXT Retro File 1.2 — TrimUI Brick Pro, per-ROM package.
 set -u
 DIR="$(CDPATH= cd -- "$(dirname -- "$0")" && pwd)" || exit 1
 cd "$DIR" || exit 1
 [ ! -r "$DIR/rom.conf" ] || . "$DIR/rom.conf"
-NXT_FILE_VERSION="1.1"
+NXT_FILE_VERSION="1.2"
 NXT_FILE_ROM="${NXT_FILE_ROM:-NX Redux}"
 NXT_ROM_KEY="${NXT_ROM_KEY:-nxredux}"
 export NXT_FILE_ROM

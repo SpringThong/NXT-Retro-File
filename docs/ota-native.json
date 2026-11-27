@@ -8,6 +8,8 @@
   "about_author": "control_state view=5 nav=0 navIndex=5 settings=7 dark=0 split=1 large=0 modal=23 preview=0 modal_cursor=0\nnative_startup=ok",
   "about_donate": "control_state view=5 nav=0 navIndex=5 settings=7 dark=0 split=1 large=0 modal=23 preview=0 modal_cursor=0\nnative_startup=ok",
   "about_donate_zoom": "control_state view=5 nav=0 navIndex=5 settings=7 dark=0 split=1 large=0 modal=23 preview=0 modal_cursor=1\nnative_startup=ok",
+  "usb_windows": "control_state view=2 nav=0 navIndex=2 settings=0 dark=0 split=1 large=0 modal=24 preview=0 modal_cursor=0\nnative_startup=ok",
+  "usb_windows_screen": true,
   "about_qr_original_bytes": true,
   "donate_qr_sha256": "a26d63a1df97c5f60ce742e9262d5bc0a7ffe4d8bafe81b209c1f0ad7d3be774"
 }

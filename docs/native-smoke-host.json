@@ -1,4 +1,5 @@
 {
+  "usb_status": "control_state view=2 nav=0 navIndex=0 settings=0 dark=0 split=1 large=0 modal=24 preview=0 modal_cursor=0\nnative_startup=ok",
   "settings_dpad": "control_state view=5 nav=0 navIndex=5 settings=0 dark=0 split=1 large=0 modal=0 preview=0 modal_cursor=0\nnative_startup=ok",
   "settings_l1": "control_state view=5 nav=0 navIndex=5 settings=0 dark=0 split=1 large=0 modal=0 preview=0 modal_cursor=0\nnative_startup=ok",
   "settings_theme": "control_state view=5 nav=0 navIndex=5 settings=0 dark=1 split=1 large=0 modal=0 preview=0 modal_cursor=0\nnative_startup=ok",

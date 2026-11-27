@@ -26,11 +26,14 @@ def stage(final=False):
  if final:
   assert re.search(r'^ok\s+nxtretrofile/worker',(R/'build/tests-race.log').read_text(),re.M)
   assert not (R/'build/vet.log').read_text().strip()
-  for name in ['rom-launchers.json','native-smoke-host.json','arm64-programs.json','ota-native.json']:
+  for name in ['rom-launchers.json','native-smoke-host.json','arm64-programs.json','ota-native.json','performance-native.json','web-e2e.json','transfer-controls-web.json','usb-web.json']:
    reports[name]=json.loads((R/'build'/name).read_text())
   assert len(reports['rom-launchers.json'])==5 and all(v['cold_start'] and v['preflight'] and v['root_correct'] and v['cleanup'] and v['user_data_preserved'] and v['ota_apply_restart'] and v['ota_recovery_before_integrity'] for v in reports['rom-launchers.json'].values())
   assert 'wifi_cancel_paused' in reports['native-smoke-host.json']
-  assert reports['ota-native.json']['about_qr_original_bytes'] and reports['ota-native.json']['long_notes_scrolling'] and reports['ota-native.json']['maximum_notes_complete']
+  assert reports['ota-native.json']['about_qr_original_bytes'] and reports['ota-native.json']['long_notes_scrolling'] and reports['ota-native.json']['maximum_notes_complete'] and reports['ota-native.json']['usb_windows_screen']
+  assert reports['usb-web.json']['transfer_40MiB_SHA256'] and reports['usb-web.json']['PIN_required'] and reports['usb-web.json']['disable_closes_access']
+  assert reports['performance-native.json']['control_stall']['pending_command_drained_on_exit']
+  assert not reports['web-e2e.json']['javascript_errors'] and not reports['transfer-controls-web.json']['javascript_errors']
  inventory=[]
  for profile in PROFILES:
   package=R/'build/packages'/profile['slug']
@@ -96,17 +99,22 @@ def main():
  assert '--- PASS: TestOTABuiltPackages' in probe.stdout,probe.stdout
  print(probe.stdout.strip())
  shutil.copyfile(R/'build/ota-packages.log',R/'docs/ota-packages.log')
- for name in ['tests-race.log','vet.log','rom-launchers.json','native-smoke-host.json','arm64-programs.json','ota-native.json']:shutil.copyfile(R/'build'/name,R/'docs'/name)
+ for name in ['tests-race.log','vet.log','rom-launchers.json','native-smoke-host.json','arm64-programs.json','ota-native.json','performance-native.json','web-e2e.json','transfer-controls-web.json','usb-web.json']:shutil.copyfile(R/'build'/name,R/'docs'/name)
  (R/'build-info.json').write_bytes(datajson({'app':'NXT Retro File','version':VERSION,'base':'0.3.1-Fix1','profiles':PROFILES,'physical_handheld_tested':False}))
  (R/'validation.json').write_bytes(datajson({'version':VERSION,'rom_launchers':json.loads((R/'build/rom-launchers.json').read_text()),'arm64_programs':json.loads((R/'build/arm64-programs.json').read_text()),'physical_handheld_tested':False}))
  source=a.out/f'NXT_Retro_File_v{VERSION}_Source.zip';top=f'NXT_Retro_File_v{VERSION}_Source/'
  with ZipFile(source,'w',compresslevel=6) as z:
   for n in ['.gitignore','README.md','HUONG_DAN_VI.md','LICENSE','go.mod','go.sum','pak.json','launch.sh','check-startup.sh','icon.png','build-info.json','validation.json','ota.json','release.json','RELEASE_NOTES.md','OTA_GITHUB.md','AUTHORS.md']:add(z,top+n,(R/n).read_bytes(),0o755 if n.endswith('.sh') else 0o644)
-  for folder in ['src','worker','assets','licenses','vendor','tools','tests','docs','packaging','.github']:
+  for folder in ['src','worker','assets','licenses','vendor','tools','tests','docs','packaging','.github','companion']:
    for file in sorted((R/folder).rglob('*')):
     if file.is_file() and '__pycache__' not in file.parts and file.suffix!='.pyc':add(z,top+file.relative_to(R).as_posix(),file.read_bytes(),0o755 if file.suffix in ['.py','.sh'] else 0o644)
  with ZipFile(source) as z:assert z.testzip() is None
  print(json.dumps({'path':str(source.resolve()),'bytes':source.stat().st_size,'sha256':sha(source.read_bytes())}))
+ usb=a.out/f'NXT_Retro_File_v{VERSION}_USB_Windows.zip'
+ with ZipFile(usb,'w',compresslevel=6) as z:
+  for file in sorted((R/'companion').rglob('*')):
+   if file.is_file():add(z,file.relative_to(R/'companion').as_posix(),(file.read_bytes().replace(b'\r\n',b'\n').replace(b'\n',b'\r\n') if file.suffix.lower()=='.bat' else file.read_bytes()),0o644)
+ print(json.dumps({'path':str(usb.resolve()),'bytes':usb.stat().st_size,'sha256':sha(usb.read_bytes())}))
  sums=a.out/'SHA256SUMS';sums.write_text(''.join(sha(f.read_bytes())+'  '+f.name+'\n' for f in sorted(a.out.glob('*.zip'))));print(str(sums.resolve()))
  shutil.copyfile(R/'OTA_GITHUB.md',a.out/'OTA_GITHUB.md')
  shutil.copyfile(R/'RELEASE_NOTES.md',a.out/'RELEASE_NOTES.md')

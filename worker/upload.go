@@ -13,9 +13,14 @@ import (
 	"path/filepath"
 	"strconv"
 	"strings"
+	"sync"
 	"syscall"
 	"time"
 )
+
+// Coalesce the small reads delivered by TCP before writing to the SD card.
+// One bounded buffer is reused; large HTTP windows never become large RAM buffers.
+var uploadBuffers = sync.Pool{New: func() any { return new([256 * 1024]byte) }}
 
 type savedUpload struct {
 	Upload
@@ -27,13 +32,22 @@ type savedUpload struct {
 // changed child record; copying a large manifest for every 8 MiB chunk would
 // otherwise dominate small-file transfers.
 func (s *Server) persistUploadsLocked(dirty ...*Upload) {
-	out := []savedUpload{}
-	for _, u := range s.uploads {
-		if u.ParentID == "" {
-			out = append(out, savedUpload{*u, u.Ticket, nil})
-		}
+	// A child record cannot change its parent's approval or destination. Its
+	// bytes are reconstructed from staging on restart, so avoid rewriting and
+	// syncing every unrelated top-level transfer for each child update.
+	writeRoot := len(dirty) == 0
+	for _, u := range dirty {
+		writeRoot = writeRoot || u.ParentID == ""
 	}
-	atomicJSON(filepath.Join(s.data, "uploads.json"), out)
+	if writeRoot {
+		out := []savedUpload{}
+		for _, u := range s.uploads {
+			if u.ParentID == "" {
+				out = append(out, savedUpload{*u, u.Ticket, nil})
+			}
+		}
+		atomicJSON(filepath.Join(s.data, "uploads.json"), out)
+	}
 	for _, u := range dirty {
 		if u.ParentID != "" {
 			dir := filepath.Join(s.data, "upload-children")
@@ -332,12 +346,13 @@ func (s *Server) uploadRoute(w http.ResponseWriter, r *http.Request, id string) 
 		return
 	}
 	offset, e := strconv.ParseInt(r.URL.Query().Get("offset"), 10, 64)
-	if e != nil || u.State != "accepted" || u.Busy || offset != u.Offset || r.ContentLength <= 0 || r.ContentLength > 8*1024*1024 || offset+r.ContentLength > u.Size {
+	if e != nil || u.State != "accepted" || u.Busy || offset != u.Offset || r.ContentLength <= 0 || r.ContentLength > 32*1024*1024 || offset+r.ContentLength > u.Size {
 		s.mu.Unlock()
 		http.Error(w, "Sai vị trí hoặc kích thước khối; đọc lại trạng thái", 409)
 		return
 	}
 	u.Busy = true
+	u.Error = ""
 	s.mu.Unlock()
 	f, e := s.openFile("/.nxtfile/staging/"+id+".part", syscall.O_WRONLY, 0600)
 	if e == nil {
@@ -346,7 +361,9 @@ func (s *Server) uploadRoute(w http.ResponseWriter, r *http.Request, id string) 
 	var n int64
 	if e == nil {
 		reader := io.LimitReader(r.Body, r.ContentLength)
-		buf := make([]byte, 256*1024)
+		buffer := uploadBuffers.Get().(*[256 * 1024]byte)
+		defer uploadBuffers.Put(buffer)
+		buf := buffer[:]
 		for {
 			s.mu.Lock()
 			allowed := s.enabled && u.State == "accepted"
@@ -355,7 +372,7 @@ func (s *Server) uploadRoute(w http.ResponseWriter, r *http.Request, id string) 
 				e = errors.New("Đã tạm dừng chia sẻ hoặc tệp")
 				break
 			}
-			k, re := reader.Read(buf)
+			k, re := io.ReadAtLeast(reader, buf, 64*1024)
 			if k > 0 {
 				s.mu.Lock()
 				allowed = s.enabled && u.State == "accepted"
@@ -377,7 +394,7 @@ func (s *Server) uploadRoute(w http.ResponseWriter, r *http.Request, id string) 
 					break
 				}
 			}
-			if re == io.EOF {
+			if re == io.EOF || re == io.ErrUnexpectedEOF {
 				e = nil
 				break
 			}
@@ -400,7 +417,9 @@ func (s *Server) uploadRoute(w http.ResponseWriter, r *http.Request, id string) 
 	if e != nil && u.State == "accepted" {
 		u.Error = "Kết nối gián đoạn; có thể tiếp tục"
 	}
-	s.persistUploadsLocked(u)
+	// The staging inode is the authoritative resume offset (see loadState).
+	// Approval, pause/cancel and finish remain durable transitions. Progress
+	// alone needs no JSON rewrite or SD flush at an HTTP chunk boundary.
 	out := *u
 	s.mu.Unlock()
 	if e != nil {
