@@ -1,0 +1,152 @@
+{
+  "worker_tests": 19,
+  "race_detector": "passed",
+  "go_vet": "passed",
+  "arm64_native_control_and_preview_checks": {
+    "settings_dpad": "control_state view=5 nav=0 navIndex=5 settings=0 dark=0 split=1 large=0 modal=0 preview=0\nnative_startup=ok",
+    "settings_l1": "control_state view=5 nav=0 navIndex=5 settings=0 dark=0 split=1 large=0 modal=0 preview=0\nnative_startup=ok",
+    "settings_theme": "control_state view=5 nav=0 navIndex=5 settings=0 dark=1 split=1 large=0 modal=0 preview=0\nnative_startup=ok",
+    "settings_large": "control_state view=5 nav=0 navIndex=5 settings=2 dark=0 split=1 large=1 modal=0 preview=0\nnative_startup=ok",
+    "settings_split": "control_state view=5 nav=0 navIndex=5 settings=1 dark=0 split=0 large=0 modal=0 preview=0\nnative_startup=ok",
+    "settings_info": "control_state view=5 nav=0 navIndex=5 settings=4 dark=0 split=1 large=0 modal=1 preview=0\nnative_startup=ok",
+    "settings_help": "control_state view=5 nav=0 navIndex=5 settings=5 dark=0 split=1 large=0 modal=1 preview=0\nnative_startup=ok",
+    "folder_picker": "control_state view=1 nav=0 navIndex=0 settings=0 dark=0 split=1 large=0 modal=14 preview=0\nnative_startup=ok",
+    "folder_create": "control_state view=1 nav=0 navIndex=0 settings=0 dark=0 split=1 large=0 modal=5 preview=0\nnative_startup=ok",
+    "text_preview": "native_startup=ok",
+    "image_preview": "native_startup=ok",
+    "zip_preview": "native_startup=ok",
+    "install_review": "control_state view=0 nav=0 navIndex=0 settings=0 dark=0 split=1 large=0 modal=15 preview=1\nnative_startup=ok",
+    "delete_choice": "control_state view=1 nav=0 navIndex=0 settings=0 dark=0 split=1 large=0 modal=7 preview=0\nnative_startup=ok",
+    "delete_permanent_confirm": "control_state view=1 nav=0 navIndex=0 settings=0 dark=0 split=1 large=0 modal=19 preview=0\nnative_startup=ok",
+    "delete_cancel": "control_state view=1 nav=0 navIndex=0 settings=0 dark=0 split=1 large=0 modal=7 preview=0\nnative_startup=ok",
+    "trash_list": "control_state view=0 nav=0 navIndex=0 settings=0 dark=0 split=1 large=0 modal=8 preview=0\nnative_startup=ok",
+    "trash_one_confirm": "control_state view=0 nav=0 navIndex=0 settings=0 dark=0 split=1 large=0 modal=19 preview=0\nnative_startup=ok",
+    "trash_empty_confirm": "control_state view=0 nav=0 navIndex=0 settings=0 dark=0 split=1 large=0 modal=19 preview=0\nnative_startup=ok",
+    "trash_cancel_empty": "control_state view=0 nav=0 navIndex=0 settings=0 dark=0 split=1 large=0 modal=8 preview=0\nnative_startup=ok",
+    "trash_empty_execute": "control_state view=3 nav=0 navIndex=0 settings=0 dark=0 split=1 large=0 modal=0 preview=0\nnative_startup=ok",
+    "files_scrolling": "control_state view=1 nav=0 navIndex=0 settings=0 dark=0 split=1 large=0 modal=0 preview=0\nnative_startup=ok",
+    "folder_receive": "control_state view=2 nav=0 navIndex=0 settings=0 dark=0 split=1 large=0 modal=6 preview=0\nnative_startup=ok",
+    "receive_browse": "control_state view=2 nav=0 navIndex=0 settings=0 dark=0 split=1 large=0 modal=14 preview=0\nnative_startup=ok",
+    "folder_accept": "control_state view=2 nav=0 navIndex=0 settings=0 dark=0 split=1 large=0 modal=0 preview=0\nnative_startup=ok"
+  },
+  "documents_arm64_qemu": {
+    "pdf_page1": {
+      "stdout": "control_state view=0 nav=0 navIndex=0 settings=0 dark=0 split=1 large=0 modal=0 preview=1\ndocument_state pages=2 page=0 error=\nnative_startup=ok",
+      "stderr": "",
+      "qemu_seconds": 0.272
+    },
+    "pdf_page2": {
+      "stdout": "control_state view=0 nav=0 navIndex=0 settings=0 dark=0 split=1 large=0 modal=0 preview=1\ndocument_state pages=2 page=1 error=\nnative_startup=ok",
+      "stderr": "",
+      "qemu_seconds": 0.42
+    },
+    "pdf_zoom": {
+      "stdout": "control_state view=0 nav=0 navIndex=0 settings=0 dark=0 split=1 large=0 modal=0 preview=1\ndocument_state pages=2 page=0 error=\nnative_startup=ok",
+      "stderr": "",
+      "qemu_seconds": 0.319
+    },
+    "epub_page1": {
+      "stdout": "control_state view=0 nav=0 navIndex=0 settings=0 dark=0 split=1 large=0 modal=0 preview=1\ndocument_state pages=15 page=0 error=\nnative_startup=ok",
+      "stderr": "document: fz_set_user_css is deprecated; please use fz_style_document instead",
+      "qemu_seconds": 0.244
+    },
+    "epub_page2": {
+      "stdout": "control_state view=0 nav=0 navIndex=0 settings=0 dark=0 split=1 large=0 modal=0 preview=1\ndocument_state pages=15 page=1 error=\nnative_startup=ok",
+      "stderr": "document: fz_set_user_css is deprecated; please use fz_style_document instead",
+      "qemu_seconds": 0.277
+    },
+    "epub_large": {
+      "stdout": "control_state view=0 nav=0 navIndex=0 settings=0 dark=0 split=1 large=0 modal=0 preview=1\ndocument_state pages=26 page=0 error=\nnative_startup=ok",
+      "stderr": "document: fz_set_user_css is deprecated; please use fz_style_document instead",
+      "qemu_seconds": 0.29
+    },
+    "epub_alias": {
+      "stdout": "control_state view=0 nav=0 navIndex=0 settings=0 dark=0 split=1 large=0 modal=0 preview=1\ndocument_state pages=15 page=0 error=\nnative_startup=ok",
+      "stderr": "document: fz_set_user_css is deprecated; please use fz_style_document instead",
+      "qemu_seconds": 0.219
+    },
+    "rar_browser": {
+      "stdout": "control_state view=0 nav=0 navIndex=0 settings=0 dark=0 split=1 large=0 modal=0 preview=1\nnative_startup=ok",
+      "stderr": "",
+      "qemu_seconds": 0.118
+    },
+    "rar_extract_destination": {
+      "stdout": "control_state view=0 nav=0 navIndex=0 settings=0 dark=0 split=1 large=0 modal=13 preview=1\nnative_startup=ok",
+      "stderr": "",
+      "qemu_seconds": 0.171
+    },
+    "rar_actions": {
+      "stdout": "control_state view=0 nav=0 navIndex=0 settings=0 dark=0 split=1 large=0 modal=18 preview=1\nnative_startup=ok",
+      "stderr": "",
+      "qemu_seconds": 0.128
+    }
+  },
+  "archives_arm64_qemu": {
+    "nested-rar4.rar": "passed — SHA-256 matches independent libarchive output",
+    "test_read_format_rar5_compressed.rar": "passed — SHA-256 matches independent libarchive output",
+    "test_read_format_rar5_multiple_files_solid.rar": "passed — SHA-256 matches independent libarchive output",
+    "ordinary-data.zip": "passed — generic UTF-8 folders/PDF/EPUB/text, byte-for-byte comparison"
+  },
+  "render_and_input_benchmarks": {
+    "v0.2": {
+      "avg_render_ms": 202.113,
+      "max_render_ms": 258.134,
+      "scope": "same ARM64 QEMU software raster test, not physical handheld FPS"
+    },
+    "v0.3": {
+      "avg_render_ms": 4.075,
+      "max_render_ms": 17.685,
+      "scope": "same ARM64 QEMU software raster test, not physical handheld FPS"
+    },
+    "input_while_directory_backend_stalls_1300ms": {
+      "steps": 120,
+      "avg_action_and_draw_ms": 2.82,
+      "max_action_and_draw_ms": 25.06,
+      "scope": "host native frontend with background I/O; fake backend delay; not controller latency on hardware"
+    }
+  },
+  "media_arm64_qemu": {
+    "sample.flac": {
+      "returncode": 0,
+      "log": "preview: audio out analog: 48000 Hz, S16 stereo, 2048 frames/buffer, latency estimate 85 ms\npreview: speaker open on decoder thread: 23 ms\npreview: decode audio: codec=flac profile=-99 0x0 bitrate=0 bps pixel_format=-1 threads=1\npreview: opened in 0.06s: video  0x0 0fps, audio flac 48 kHz, duration 3.0\npreview: demux end: End of file\npreview: started after 0.00s buffered\npreview: audio decode reached end\n"
+    },
+    "sample.wav": {
+      "returncode": 0,
+      "log": "preview: audio out analog: 48000 Hz, S16 stereo, 2048 frames/buffer, latency estimate 85 ms\npreview: speaker open on decoder thread: 27 ms\npreview: decode audio: codec=pcm_s16le profile=-99 0x0 bitrate=768000 bps pixel_format=-1 threads=1\npreview: opened in 0.06s: video  0x0 0fps, audio pcm_s16le 48 kHz, duration 3.0\npreview: demux end: End of file\npreview: started after 0.00s buffered\npreview: audio decode reached end\n"
+    },
+    "sample.mp3": {
+      "returncode": 0,
+      "log": "preview: audio out analog: 48000 Hz, S16 stereo, 2048 frames/buffer, latency estimate 85 ms\npreview: speaker open on decoder thread: 19 ms\npreview: decode audio: codec=mp3float profile=-99 0x0 bitrate=64000 bps pixel_format=-1 threads=1\npreview: opened in 0.09s: video  0x0 0fps, audio mp3 48 kHz, duration 3.0\npreview: demux end: End of file\npreview: started after 0.00s buffered\npreview: audio decode reached end\n"
+    },
+    "sample.mp4": {
+      "returncode": 0,
+      "log": "preview: audio out analog: 48000 Hz, S16 stereo, 2048 frames/buffer, latency estimate 85 ms\npreview: speaker open on decoder thread: 26 ms\npreview: decode video: codec=h264 profile=100 320x240 bitrate=278498 bps pixel_format=0 threads=4\npreview: decode audio: codec=aac profile=1 0x0 bitrate=69693 bps pixel_format=-1 threads=1\npreview: opened in 0.13s: video h264 320x240 24fps, audio aac 48 kHz, duration 3.0\npreview: demux end: End of file\npreview: started after 0.00s buffered\npreview: audio decode reached end\n"
+    }
+  },
+  "browser_real_worker_integration": {
+    "folder_picker": "passed",
+    "create_custom_destination": "passed",
+    "folder_single_approval": "passed",
+    "handheld_destination_override": "passed",
+    "nested_UTF8_files_SHA256": "passed",
+    "javascript_errors": []
+  },
+  "host_transfer": {
+    "scope": "loopback filesystem integration only; not a Brick Pro Wi-Fi benchmark",
+    "upload_download_64MiB_sha256": "passed",
+    "loopback_upload_seconds_including_sha256": 0.204,
+    "loopback_MiB_per_s": 314.13,
+    "worker_restart_resume": "passed"
+  },
+  "arm64_qemu_transfer": {
+    "scope": "loopback filesystem integration only; not a Brick Pro Wi-Fi benchmark",
+    "upload_download_64MiB_sha256": "passed",
+    "loopback_upload_seconds_including_sha256": 1.032,
+    "loopback_MiB_per_s": 62.0,
+    "worker_restart_resume": "passed"
+  },
+  "javascript_syntax": "passed",
+  "shell_syntax": "passed",
+  "physical_controller_panel_audio_wifi_tested": false,
+  "notes": "Native screenshots use fixture files. QEMU uses test-only dummy SDL/audio, not shipped. Throughput is loopback, not handheld Wi-Fi. Render timings are comparative QEMU measurements, not handheld FPS."
+}

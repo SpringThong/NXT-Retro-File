@@ -1,0 +1,18 @@
+{
+  "sample.flac": {
+    "returncode": 0,
+    "log": "preview: audio out analog: 48000 Hz, S16 stereo, 2048 frames/buffer, latency estimate 85 ms\npreview: speaker open on decoder thread: 23 ms\npreview: decode audio: codec=flac profile=-99 0x0 bitrate=0 bps pixel_format=-1 threads=1\npreview: opened in 0.06s: video  0x0 0fps, audio flac 48 kHz, duration 3.0\npreview: demux end: End of file\npreview: started after 0.00s buffered\npreview: audio decode reached end\n"
+  },
+  "sample.wav": {
+    "returncode": 0,
+    "log": "preview: audio out analog: 48000 Hz, S16 stereo, 2048 frames/buffer, latency estimate 85 ms\npreview: speaker open on decoder thread: 27 ms\npreview: decode audio: codec=pcm_s16le profile=-99 0x0 bitrate=768000 bps pixel_format=-1 threads=1\npreview: opened in 0.06s: video  0x0 0fps, audio pcm_s16le 48 kHz, duration 3.0\npreview: demux end: End of file\npreview: started after 0.00s buffered\npreview: audio decode reached end\n"
+  },
+  "sample.mp3": {
+    "returncode": 0,
+    "log": "preview: audio out analog: 48000 Hz, S16 stereo, 2048 frames/buffer, latency estimate 85 ms\npreview: speaker open on decoder thread: 19 ms\npreview: decode audio: codec=mp3float profile=-99 0x0 bitrate=64000 bps pixel_format=-1 threads=1\npreview: opened in 0.09s: video  0x0 0fps, audio mp3 48 kHz, duration 3.0\npreview: demux end: End of file\npreview: started after 0.00s buffered\npreview: audio decode reached end\n"
+  },
+  "sample.mp4": {
+    "returncode": 0,
+    "log": "preview: audio out analog: 48000 Hz, S16 stereo, 2048 frames/buffer, latency estimate 85 ms\npreview: speaker open on decoder thread: 26 ms\npreview: decode video: codec=h264 profile=100 320x240 bitrate=278498 bps pixel_format=0 threads=4\npreview: decode audio: codec=aac profile=1 0x0 bitrate=69693 bps pixel_format=-1 threads=1\npreview: opened in 0.13s: video h264 320x240 24fps, audio aac 48 kHz, duration 3.0\npreview: demux end: End of file\npreview: started after 0.00s buffered\npreview: audio decode reached end\n"
+  }
+}

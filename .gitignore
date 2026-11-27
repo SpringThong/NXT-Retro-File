@@ -1,0 +1,7 @@
+/build/
+/release/
+__pycache__/
+*.pyc
+/vendor/sources/mupdf-1.28.3-source.tar.gz
+/vendor/sources/*.download
+/vendor/movie/sources/ffmpeg-n6.1.6.tar.gz

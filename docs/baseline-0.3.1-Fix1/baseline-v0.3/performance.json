@@ -1,0 +1,18 @@
+{
+  "v0.2": {
+    "avg_render_ms": 202.113,
+    "max_render_ms": 258.134,
+    "scope": "same ARM64 QEMU software raster test, not physical handheld FPS"
+  },
+  "v0.3": {
+    "avg_render_ms": 4.075,
+    "max_render_ms": 17.685,
+    "scope": "same ARM64 QEMU software raster test, not physical handheld FPS"
+  },
+  "input_while_directory_backend_stalls_1300ms": {
+    "steps": 120,
+    "avg_action_and_draw_ms": 2.82,
+    "max_action_and_draw_ms": 25.06,
+    "scope": "host native frontend with background I/O; fake backend delay; not controller latency on hardware"
+  }
+}

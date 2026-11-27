@@ -1,0 +1,54 @@
+name: Build and publish NXT Retro File
+on:
+  push:
+    branches: [main]
+    paths: ['src/**', 'worker/**', 'assets/**', 'packaging/**', 'tools/**', 'tests/**', 'vendor/**', 'launch.sh', 'ota.json', 'release.json', '.github/workflows/release.yml']
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: nxt-retro-file-release
+  cancel-in-progress: false
+jobs:
+  release:
+    runs-on: ubuntu-22.04
+    timeout-minutes: 45
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Read version and avoid replacing published releases
+        id: release
+        shell: bash
+        run: |
+          VERSION=$(python3 -c 'import json; print(json.load(open("release.json"))["version"])')
+          echo "version=$VERSION" >> "$GITHUB_OUTPUT"
+          if gh release view "v$VERSION" >/dev/null 2>&1; then
+            echo "exists=true" >> "$GITHUB_OUTPUT"
+            echo "Version v$VERSION already exists. Increase release.json version for the next update."
+          else
+            echo "exists=false" >> "$GITHUB_OUTPUT"
+          fi
+      - uses: actions/setup-go@v5
+        if: steps.release.outputs.exists != 'true'
+        with:
+          go-version: '1.23.12'
+          cache: false
+      - name: Install test dependencies
+        if: steps.release.outputs.exists != 'true'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y build-essential libsdl2-dev libfreetype6-dev qemu-user python3-pip
+          python3 -m pip install Pillow
+      - name: Build and validate all five ROM packages
+        if: steps.release.outputs.exists != 'true'
+        run: bash tools/ci_release.sh
+      - name: Publish only after all packages and release notes are ready
+        if: steps.release.outputs.exists != 'true'
+        shell: bash
+        run: |
+          TAG="v${{ steps.release.outputs.version }}"
+          gh release create "$TAG" --draft --title "NXT Retro File ${{ steps.release.outputs.version }}" --notes-file RELEASE_NOTES.md
+          gh release upload "$TAG" release/*.zip release/SHA256SUMS
+          gh release edit "$TAG" --draft=false --latest

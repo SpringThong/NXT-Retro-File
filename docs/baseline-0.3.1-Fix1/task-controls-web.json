@@ -1,0 +1,8 @@
+{
+  "pending_cancel": "passed",
+  "pause_resume_preserves_bytes": "passed",
+  "cancel_while_paused_and_in_flight": "passed",
+  "canceled_controls_cleared": "passed",
+  "next_transfer": "passed",
+  "javascript_errors": []
+}

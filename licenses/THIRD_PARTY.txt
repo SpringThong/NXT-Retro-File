@@ -1,0 +1,63 @@
+NXT Retro File uses these components:
+
+- SDL2, dynamically provided by NX Redux. zlib license; see SDL2-Zlib-LICENSE.txt.
+- FreeType 2.13.2, statically linked. This software is based in part on the work of the FreeType Team. Distributed under the FreeType License (FTL), included here. Corresponding source and a relinkable archive are supplied in the source package.
+- Be Vietnam Pro font, SIL Open Font License 1.1; see BeVietnamPro-OFL.txt.
+- Project Nayuki QR Code generator, MIT license; copyright and full terms are in qrcodegen.c / qrcodegen.h in the source package (also copied below).
+- Go runtime and standard library, BSD-style license; see Go-BSD-LICENSE.txt.
+- Original NXT UI icon vectors and application code, MIT license; see NXT-MIT.txt.
+
+Distribution: AGPL-3.0-or-later as the combined application with the document engine. The GPL-3.0 media player remains separately licensed; GPLv3 section 13 permits this combination.
+The original frontend and worker files retain their MIT license (NXT-MIT.txt).
+Complete corresponding player sources, FFmpeg archive and build script accompany
+NXT_Retro_File_v0.3_Source.zip, supplied alongside the installer.
+
+Added in v0.2:
+- NXT media player adapted from the user-provided NXT Retro Movie v1.10 source,
+  GPL-3.0-only. Corresponding code: vendor/movie/tube/player.c and fcntl_compat.c.
+  Changes: local audio-only files no longer require a video stream. FFmpeg codec
+  configuration includes FLAC, WAV/PCM and ALAC. No system libraries are bundled.
+- FFmpeg 6.1.6, LGPL-2.1-or-later in this build (no GPL/nonfree configure options).
+  Full source archive and exact configure/link recipe: tools/build_player.sh.
+- Sonic by Bill Cox, Apache License 2.0; Sonic-Apache-2.0.txt and source headers.
+- stb_image by Sean Barrett and contributors, dual MIT/public domain; distributed
+  under MIT here; stb_image.txt. Full source: src/stb_image.h.
+- DejaVu Sans symbol-only font subset; DejaVu-Symbols.txt. Only arrow and checkbox
+  glyphs are retained for hints missing from the main Be Vietnam Pro font.
+
+
+/* 
+ * QR Code generator library (C)
+ * 
+ * Copyright (c) Project Nayuki. (MIT License)
+ * https://www.nayuki.io/page/qr-code-generator-library
+ * 
+ * Permission is hereby granted, free of charge, to any person obtaining a copy of
+ * this software and associated documentation files (the "Software"), to deal in
+ * the Software without restriction, including without limitation the rights to
+ * use, copy, modify, merge, publish, distribute, sublicense, and/or sell copies of
+ * the Software, and to permit persons to whom the Software is furnished to do so,
+ * subject to the following conditions:
+ * - The above copyright notice and this permission notice shall be included in
+ *   all copies or substantial portions of the Software.
+ * - The Software is provided "as is", without warranty of any kind, express or
+ *   implied, including but not limited to the warranties of merchantability,
+ *   fitness for a particular purpose and noninfringement. In no event shall the
+ *   authors or copyright holders be liable for any claim, damages or other
+ *   liability, whether in an action of contract, tort or otherwise, arising from,
+ *   out of or in connection with the Software or the use or other dealings in the
+ *   Software.
+ */
+
+Added in v0.3:
+- MuPDF 1.28.3, AGPL-3.0-or-later. Complete source including bundled dependencies
+  and font resources: vendor/sources/mupdf-1.28.3-source.tar.gz. Rebuild recipe:
+  tools/build_documents.sh. Wrapper source: src/doc/engine.c.
+  Network/cURL, JavaScript, OCR and barcode engines are disabled. OpenJPEG, JPEG,
+  JBIG2, HarfBuzz, Gumbo, FreeType, LCMS, Brotli and zlib are built from the
+  corresponding bundled source archive with its included third-party licenses.
+  Document UI and background controller retain their original MIT notices.
+- rardecode v2.4.5 by Nick Waples, BSD-2-Clause; see rardecode-BSD-2-Clause.txt.
+  Complete vendored Go source is in vendor/github.com/nwaples/rardecode/v2.
+- Public RAR test fixtures from libarchive are included only in source tests,
+  with their origin and independent reference hashes recorded in tests/fixtures.

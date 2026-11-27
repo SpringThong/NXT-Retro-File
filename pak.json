@@ -1,0 +1,10 @@
+{
+  "name": "NXT Retro File",
+  "version": "1.1",
+  "description": "TrimUI Brick Pro file manager and Wi-Fi transfer",
+  "author": "Nguyễn Xuân Thông",
+  "launch": "launch.sh",
+  "rom": "Multi-ROM",
+  "platform": "tg5040",
+  "icon": "icon.png"
+}

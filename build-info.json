@@ -1,0 +1,43 @@
+{
+  "app": "NXT Retro File",
+  "version": "1.1",
+  "base": "0.3.1-Fix1",
+  "profiles": [
+    {
+      "key": "nxredux",
+      "rom": "NX Redux",
+      "slug": "NXRedux",
+      "app": "Tools/NXT Retro File.pak",
+      "entry": "Tools/NXT Retro File.pak/launch.sh"
+    },
+    {
+      "key": "nextui",
+      "rom": "NextUI",
+      "slug": "NextUI",
+      "app": "Tools/tg5040/NXT Retro File.pak",
+      "entry": "Tools/tg5040/NXT Retro File.pak/launch.sh"
+    },
+    {
+      "key": "stock",
+      "rom": "Stock",
+      "slug": "Stock",
+      "app": "Apps/NXT_Retro_File",
+      "entry": "Apps/NXT_Retro_File/launch.sh"
+    },
+    {
+      "key": "muos",
+      "rom": "muOS",
+      "slug": "muOS",
+      "app": "MUOS/application/NXT_Retro_File",
+      "entry": "MUOS/application/NXT_Retro_File/mux_launch.sh"
+    },
+    {
+      "key": "knulli",
+      "rom": "KNULLI",
+      "slug": "KNULLI",
+      "app": "roms/ports/NXT_Retro_File",
+      "entry": "roms/ports/NXT Retro File.sh"
+    }
+  ],
+  "physical_handheld_tested": false
+}

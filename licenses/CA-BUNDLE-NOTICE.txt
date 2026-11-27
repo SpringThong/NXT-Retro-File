@@ -1,0 +1,7 @@
+assets/cacert.pem contains Mozilla CA root certificates distributed by curl.
+Source: https://curl.se/ca/cacert.pem
+Extraction information and original notices are preserved in the bundle header.
+Mozilla certificate data is distributed under Mozilla Public License 2.0:
+https://www.mozilla.org/MPL/2.0/
+Original Mozilla source: https://github.com/mozilla-firefox/firefox/blob/release/security/nss/lib/ckfw/builtins/certdata.txt
+This bundle is unmodified. It supplements the platform trust store for verified HTTPS to GitHub; it does not disable certificate verification.

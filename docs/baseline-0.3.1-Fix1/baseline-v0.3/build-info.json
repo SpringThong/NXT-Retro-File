@@ -1,0 +1,33 @@
+{
+  "app": "NXT Retro File",
+  "version": "0.3",
+  "rom": "NX Redux",
+  "device": "TrimUI Brick Pro",
+  "architecture": "aarch64",
+  "ui_reference": "Demo 02, enlarged for physical display",
+  "physical_canvas": [
+    1024,
+    768
+  ],
+  "logical_layout": [
+    640,
+    480
+  ],
+  "native_glibc_max": "2.17",
+  "worker_static": true,
+  "external_nxt_core_required": false,
+  "frontend_sha256": "0a989a674295dfa7d0dd515dc2c342db1cf3545971ab9bfed11eda533ed0379d",
+  "worker_sha256": "874dd1cd6bbdd1317cd70744cb19b346a67a74eceea76139bfa4eb7da8695bb5",
+  "player_sha256": "a94528f3488bd8e27e10e6f4f71a03384f2ba10a2509a2532db96499539ae27d",
+  "document_engine_sha256": "5a0dbe8e299c1d20587b6bf022fa0093cf519d3de6f8730bed9c2eb8027f441c",
+  "document_engine": "MuPDF 1.28.3",
+  "rar_decoder": "rardecode v2.4.5",
+  "features_added": [
+    "Full Vietnamese navigation labels",
+    "PDF / EPUB reader",
+    "Generic ZIP / RAR browser and extraction",
+    "Permanent deletion / trash purge",
+    "Background I/O and raster caches"
+  ],
+  "actual_handheld_tested": false
+}

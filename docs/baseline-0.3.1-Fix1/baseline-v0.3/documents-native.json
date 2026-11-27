@@ -1,0 +1,52 @@
+{
+  "pdf_page1": {
+    "stdout": "control_state view=0 nav=0 navIndex=0 settings=0 dark=0 split=1 large=0 modal=0 preview=1\ndocument_state pages=2 page=0 error=\nnative_startup=ok",
+    "stderr": "",
+    "qemu_seconds": 0.272
+  },
+  "pdf_page2": {
+    "stdout": "control_state view=0 nav=0 navIndex=0 settings=0 dark=0 split=1 large=0 modal=0 preview=1\ndocument_state pages=2 page=1 error=\nnative_startup=ok",
+    "stderr": "",
+    "qemu_seconds": 0.42
+  },
+  "pdf_zoom": {
+    "stdout": "control_state view=0 nav=0 navIndex=0 settings=0 dark=0 split=1 large=0 modal=0 preview=1\ndocument_state pages=2 page=0 error=\nnative_startup=ok",
+    "stderr": "",
+    "qemu_seconds": 0.319
+  },
+  "epub_page1": {
+    "stdout": "control_state view=0 nav=0 navIndex=0 settings=0 dark=0 split=1 large=0 modal=0 preview=1\ndocument_state pages=15 page=0 error=\nnative_startup=ok",
+    "stderr": "document: fz_set_user_css is deprecated; please use fz_style_document instead",
+    "qemu_seconds": 0.244
+  },
+  "epub_page2": {
+    "stdout": "control_state view=0 nav=0 navIndex=0 settings=0 dark=0 split=1 large=0 modal=0 preview=1\ndocument_state pages=15 page=1 error=\nnative_startup=ok",
+    "stderr": "document: fz_set_user_css is deprecated; please use fz_style_document instead",
+    "qemu_seconds": 0.277
+  },
+  "epub_large": {
+    "stdout": "control_state view=0 nav=0 navIndex=0 settings=0 dark=0 split=1 large=0 modal=0 preview=1\ndocument_state pages=26 page=0 error=\nnative_startup=ok",
+    "stderr": "document: fz_set_user_css is deprecated; please use fz_style_document instead",
+    "qemu_seconds": 0.29
+  },
+  "epub_alias": {
+    "stdout": "control_state view=0 nav=0 navIndex=0 settings=0 dark=0 split=1 large=0 modal=0 preview=1\ndocument_state pages=15 page=0 error=\nnative_startup=ok",
+    "stderr": "document: fz_set_user_css is deprecated; please use fz_style_document instead",
+    "qemu_seconds": 0.219
+  },
+  "rar_browser": {
+    "stdout": "control_state view=0 nav=0 navIndex=0 settings=0 dark=0 split=1 large=0 modal=0 preview=1\nnative_startup=ok",
+    "stderr": "",
+    "qemu_seconds": 0.118
+  },
+  "rar_extract_destination": {
+    "stdout": "control_state view=0 nav=0 navIndex=0 settings=0 dark=0 split=1 large=0 modal=13 preview=1\nnative_startup=ok",
+    "stderr": "",
+    "qemu_seconds": 0.171
+  },
+  "rar_actions": {
+    "stdout": "control_state view=0 nav=0 navIndex=0 settings=0 dark=0 split=1 large=0 modal=18 preview=1\nnative_startup=ok",
+    "stderr": "",
+    "qemu_seconds": 0.128
+  }
+}

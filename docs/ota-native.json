@@ -1,0 +1,13 @@
+{
+  "ota_release_notes": "control_state view=5 nav=0 navIndex=5 settings=6 dark=0 split=1 large=0 modal=21 preview=0 modal_cursor=0\nota_note_lines=166 ota_scroll=0 ota_notes_bytes=8947\nnative_startup=ok",
+  "ota_release_notes_last": "control_state view=5 nav=0 navIndex=5 settings=6 dark=0 split=1 large=0 modal=21 preview=0 modal_cursor=400\nota_note_lines=166 ota_scroll=156 ota_notes_bytes=8947\nnative_startup=ok",
+  "long_notes_scrolling": true,
+  "ota_max_notes": "control_state view=5 nav=0 navIndex=5 settings=6 dark=0 split=1 large=0 modal=21 preview=0 modal_cursor=0\nota_note_lines=32769 ota_scroll=0 ota_notes_bytes=131072\nnative_startup=ok",
+  "maximum_notes_complete": true,
+  "ota_install_confirm": "control_state view=5 nav=0 navIndex=5 settings=6 dark=0 split=1 large=0 modal=22 preview=0 modal_cursor=0\nnative_startup=ok",
+  "about_author": "control_state view=5 nav=0 navIndex=5 settings=7 dark=0 split=1 large=0 modal=23 preview=0 modal_cursor=0\nnative_startup=ok",
+  "about_donate": "control_state view=5 nav=0 navIndex=5 settings=7 dark=0 split=1 large=0 modal=23 preview=0 modal_cursor=0\nnative_startup=ok",
+  "about_donate_zoom": "control_state view=5 nav=0 navIndex=5 settings=7 dark=0 split=1 large=0 modal=23 preview=0 modal_cursor=1\nnative_startup=ok",
+  "about_qr_original_bytes": true,
+  "donate_qr_sha256": "a26d63a1df97c5f60ce742e9262d5bc0a7ffe4d8bafe81b209c1f0ad7d3be774"
+}

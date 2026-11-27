@@ -1,0 +1,7 @@
+{
+  "scope": "loopback filesystem integration only; not a Brick Pro Wi-Fi benchmark",
+  "upload_download_64MiB_sha256": "passed",
+  "loopback_upload_seconds_including_sha256": 1.032,
+  "loopback_MiB_per_s": 62.0,
+  "worker_restart_resume": "passed"
+}

@@ -1,0 +1,62 @@
+{
+  "NX Redux": {
+    "ota_apply_restart": true,
+    "ota_recovery_before_integrity": true,
+    "entry": "Tools/NXT Retro File.pak/launch.sh",
+    "cold_start": true,
+    "preflight": true,
+    "root_correct": true,
+    "cleanup": true,
+    "user_data_preserved": true,
+    "muos_runtime_bind_mount": null,
+    "scope": "production shell entries with delayed host worker/UI fixtures; no physical firmware test"
+  },
+  "NextUI": {
+    "ota_apply_restart": true,
+    "ota_recovery_before_integrity": true,
+    "entry": "Tools/tg5040/NXT Retro File.pak/launch.sh",
+    "cold_start": true,
+    "preflight": true,
+    "root_correct": true,
+    "cleanup": true,
+    "user_data_preserved": true,
+    "muos_runtime_bind_mount": null,
+    "scope": "production shell entries with delayed host worker/UI fixtures; no physical firmware test"
+  },
+  "Stock": {
+    "ota_apply_restart": true,
+    "ota_recovery_before_integrity": true,
+    "entry": "Apps/NXT_Retro_File/launch.sh",
+    "cold_start": true,
+    "preflight": true,
+    "root_correct": true,
+    "cleanup": true,
+    "user_data_preserved": true,
+    "muos_runtime_bind_mount": null,
+    "scope": "production shell entries with delayed host worker/UI fixtures; no physical firmware test"
+  },
+  "muOS": {
+    "ota_apply_restart": true,
+    "ota_recovery_before_integrity": true,
+    "entry": "MUOS/application/NXT_Retro_File/mux_launch.sh",
+    "cold_start": true,
+    "preflight": true,
+    "root_correct": true,
+    "cleanup": true,
+    "user_data_preserved": true,
+    "muos_runtime_bind_mount": true,
+    "scope": "production shell entries with delayed host worker/UI fixtures; no physical firmware test"
+  },
+  "KNULLI": {
+    "ota_apply_restart": true,
+    "ota_recovery_before_integrity": true,
+    "entry": "roms/ports/NXT Retro File.sh",
+    "cold_start": true,
+    "preflight": true,
+    "root_correct": true,
+    "cleanup": true,
+    "user_data_preserved": true,
+    "muos_runtime_bind_mount": null,
+    "scope": "production shell entries with delayed host worker/UI fixtures; no physical firmware test"
+  }
+}

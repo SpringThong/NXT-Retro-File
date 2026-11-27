@@ -1,0 +1,6 @@
+{
+  "nested-rar4.rar": "passed — SHA-256 matches independent libarchive output",
+  "test_read_format_rar5_compressed.rar": "passed — SHA-256 matches independent libarchive output",
+  "test_read_format_rar5_multiple_files_solid.rar": "passed — SHA-256 matches independent libarchive output",
+  "ordinary-data.zip": "passed — generic UTF-8 folders/PDF/EPUB/text, byte-for-byte comparison"
+}

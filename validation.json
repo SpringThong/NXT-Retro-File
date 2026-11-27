@@ -1,0 +1,110 @@
+{
+  "version": "1.1",
+  "rom_launchers": {
+    "NX Redux": {
+      "ota_apply_restart": true,
+      "ota_recovery_before_integrity": true,
+      "entry": "Tools/NXT Retro File.pak/launch.sh",
+      "cold_start": true,
+      "preflight": true,
+      "root_correct": true,
+      "cleanup": true,
+      "user_data_preserved": true,
+      "muos_runtime_bind_mount": null,
+      "scope": "production shell entries with delayed host worker/UI fixtures; no physical firmware test"
+    },
+    "NextUI": {
+      "ota_apply_restart": true,
+      "ota_recovery_before_integrity": true,
+      "entry": "Tools/tg5040/NXT Retro File.pak/launch.sh",
+      "cold_start": true,
+      "preflight": true,
+      "root_correct": true,
+      "cleanup": true,
+      "user_data_preserved": true,
+      "muos_runtime_bind_mount": null,
+      "scope": "production shell entries with delayed host worker/UI fixtures; no physical firmware test"
+    },
+    "Stock": {
+      "ota_apply_restart": true,
+      "ota_recovery_before_integrity": true,
+      "entry": "Apps/NXT_Retro_File/launch.sh",
+      "cold_start": true,
+      "preflight": true,
+      "root_correct": true,
+      "cleanup": true,
+      "user_data_preserved": true,
+      "muos_runtime_bind_mount": null,
+      "scope": "production shell entries with delayed host worker/UI fixtures; no physical firmware test"
+    },
+    "muOS": {
+      "ota_apply_restart": true,
+      "ota_recovery_before_integrity": true,
+      "entry": "MUOS/application/NXT_Retro_File/mux_launch.sh",
+      "cold_start": true,
+      "preflight": true,
+      "root_correct": true,
+      "cleanup": true,
+      "user_data_preserved": true,
+      "muos_runtime_bind_mount": true,
+      "scope": "production shell entries with delayed host worker/UI fixtures; no physical firmware test"
+    },
+    "KNULLI": {
+      "ota_apply_restart": true,
+      "ota_recovery_before_integrity": true,
+      "entry": "roms/ports/NXT Retro File.sh",
+      "cold_start": true,
+      "preflight": true,
+      "root_correct": true,
+      "cleanup": true,
+      "user_data_preserved": true,
+      "muos_runtime_bind_mount": null,
+      "scope": "production shell entries with delayed host worker/UI fixtures; no physical firmware test"
+    }
+  },
+  "arm64_programs": {
+    "frontend_version": "NXT Retro File 1.1 ARM64",
+    "worker_version": "NXT Retro File worker 1.1",
+    "NX Redux": {
+      "startup": "passed",
+      "runtime_assets_check": "passed",
+      "private_worker_handshake": "passed",
+      "games_shortcut": "/Roms",
+      "rom": "NX Redux",
+      "scope": "QEMU ARM64 with dummy SDL; not physical firmware"
+    },
+    "NextUI": {
+      "startup": "passed",
+      "runtime_assets_check": "passed",
+      "private_worker_handshake": "passed",
+      "games_shortcut": "/Roms",
+      "rom": "NextUI",
+      "scope": "QEMU ARM64 with dummy SDL; not physical firmware"
+    },
+    "Stock": {
+      "startup": "passed",
+      "runtime_assets_check": "passed",
+      "private_worker_handshake": "passed",
+      "games_shortcut": "/Roms",
+      "rom": "Stock",
+      "scope": "QEMU ARM64 with dummy SDL; not physical firmware"
+    },
+    "muOS": {
+      "startup": "passed",
+      "runtime_assets_check": "passed",
+      "private_worker_handshake": "passed",
+      "games_shortcut": "/ROMS",
+      "rom": "muOS",
+      "scope": "QEMU ARM64 with dummy SDL; not physical firmware"
+    },
+    "KNULLI": {
+      "startup": "passed",
+      "runtime_assets_check": "passed",
+      "private_worker_handshake": "passed",
+      "games_shortcut": "/roms",
+      "rom": "KNULLI",
+      "scope": "QEMU ARM64 with dummy SDL; not physical firmware"
+    }
+  },
+  "physical_handheld_tested": false
+}

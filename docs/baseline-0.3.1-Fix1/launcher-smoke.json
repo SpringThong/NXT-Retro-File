@@ -1,0 +1,73 @@
+{
+  "scope": "Production launch.sh with delayed host worker/UI fixtures; no ARM or physical-device execution.",
+  "baseline_0_3_cold_start": {
+    "exit_code": 0,
+    "ui_opened": true,
+    "elapsed_seconds": 1.674,
+    "invalid_sleep": false,
+    "worker_reaped": true,
+    "ready_file_removed": true,
+    "user_data_preserved": true,
+    "integrity_failed": false
+  },
+  "broken_0_3_1_reproduced": {
+    "exit_code": 1,
+    "ui_opened": false,
+    "elapsed_seconds": 0.179,
+    "invalid_sleep": true,
+    "worker_reaped": true,
+    "ready_file_removed": true,
+    "user_data_preserved": true,
+    "integrity_failed": false
+  },
+  "fix1_cold_start": {
+    "exit_code": 0,
+    "ui_opened": true,
+    "elapsed_seconds": 1.674,
+    "invalid_sleep": false,
+    "worker_reaped": true,
+    "ready_file_removed": true,
+    "user_data_preserved": true,
+    "integrity_failed": false
+  },
+  "fix1_preflight": {
+    "exit_code": 0,
+    "ui_opened": false,
+    "elapsed_seconds": 0.118,
+    "invalid_sleep": false,
+    "worker_reaped": true,
+    "ready_file_removed": true,
+    "user_data_preserved": true,
+    "integrity_failed": false
+  },
+  "fix1_failed_worker": {
+    "exit_code": 1,
+    "ui_opened": false,
+    "elapsed_seconds": 0.419,
+    "invalid_sleep": false,
+    "worker_reaped": true,
+    "ready_file_removed": true,
+    "user_data_preserved": true,
+    "integrity_failed": false
+  },
+  "fix1_integrity_failure": {
+    "exit_code": 125,
+    "ui_opened": false,
+    "elapsed_seconds": 0.036,
+    "invalid_sleep": false,
+    "worker_reaped": true,
+    "ready_file_removed": true,
+    "user_data_preserved": true,
+    "integrity_failed": true
+  },
+  "fix1_ui_exit_propagation": {
+    "exit_code": 17,
+    "ui_opened": true,
+    "elapsed_seconds": 1.673,
+    "invalid_sleep": false,
+    "worker_reaped": true,
+    "ready_file_removed": true,
+    "user_data_preserved": true,
+    "integrity_failed": false
+  }
+}

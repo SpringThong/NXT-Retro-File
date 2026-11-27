@@ -1,0 +1,36 @@
+{
+  "nested-rar4.rar": {
+    "Album/Disc 1/readme.txt": {
+      "size": 37,
+      "sha256": "4c2c79b40ad99c192a8042395ad373460cccbd2024a6bd9934e3a3e75642f45a"
+    },
+    "Album/data.bin": {
+      "size": 1024,
+      "sha256": "785b0751fc2c53dc14a4ce3d800e69ef9ce1009eb327ccf458afe09c242c26c9"
+    }
+  },
+  "test_read_format_rar5_compressed.rar": {
+    "test.bin": {
+      "size": 1200,
+      "sha256": "588870a2dade35c2650fbb7898c9a9c7f21fce7c281198604e8d0c9737f2c375"
+    }
+  },
+  "test_read_format_rar5_multiple_files_solid.rar": {
+    "test1.bin": {
+      "size": 4096,
+      "sha256": "7d89f86f9f69d744ffff3fc043e15bf89fc3ffc134ffcbb31d164a99bb8b67b0"
+    },
+    "test2.bin": {
+      "size": 4096,
+      "sha256": "f81e6fceeeab366306b23466bf6bb3aac2875e0906dc20a8652be0696ceb15a2"
+    },
+    "test3.bin": {
+      "size": 4096,
+      "sha256": "5e621f2b6ce8fed758c3df8221f994eda55d1e432c7cc4349c34a30ec2e1c43d"
+    },
+    "test4.bin": {
+      "size": 4096,
+      "sha256": "2627f40180217252956edb9a426e8d3e344adaf89019d3bccbe04f6c3416dcdd"
+    }
+  }
+}
