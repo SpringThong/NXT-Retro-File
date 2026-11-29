@@ -259,7 +259,7 @@ func (s *Server) otaCheck() error {
 		available := newerVersion(latest, version)
 		var selected githubAsset
 		if available {
-			wanted := fmt.Sprintf("NXT_Retro_File_v%s_BrickPro_%s.zip", latest, s.otaSlug())
+			wanted := s.otaAssetName(latest)
 			for _, asset := range release.Assets {
 				if asset.Name == wanted {
 					if selected.Name != "" {

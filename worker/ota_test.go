@@ -62,7 +62,12 @@ func otaTestZip(t *testing.T, s *Server, version string, change func(map[string]
 	elf := make([]byte, 64)
 	copy(elf, []byte{127, 'E', 'L', 'F', 2, 1, 1})
 	elf[18] = 183
-	info, _ := json.Marshal(map[string]string{"app": "NXT Retro File", "version": version, "rom": s.rom.Name, "architecture": "aarch64"})
+	metadata := map[string]any{"app": "NXT Retro File", "version": version, "rom": s.rom.Name, "architecture": "aarch64"}
+	if deviceKey() == "smartpros" {
+		metadata["device_key"] = "smartpros"
+		metadata["physical_canvas"] = []int{1280, 720}
+	}
+	info, _ := json.Marshal(metadata)
 	payload := map[string][]byte{"launch.sh": []byte("#!/bin/sh\n"), "nxt-file.elf": elf, "nxt-file-worker": elf, "rom.conf": []byte(fmt.Sprintf("NXT_FILE_ROM='%s'\nNXT_ROM_KEY='%s'\n", s.rom.Name, s.rom.Key)), "ota.json": []byte(`{"repository":"SpringThong/NXT-Retro-File"}`), "pak.json": []byte(`{"version":"` + version + `"}`), "build-info.json": info, "assets/sans.ttf": []byte("font"), "assets/sans-bold.ttf": []byte("bold"), "assets/symbols.ttf": []byte("symbols"), "assets/icons.bmp": []byte("icons"), "lib/libnxt-file-player.so": elf, "lib/libnxt-file-doc.so": elf}
 	if s.rom.Key == "stock" {
 		payload["config.json"] = []byte(`{"launch":"launch.sh"}`)
@@ -97,7 +102,7 @@ func otaTestZip(t *testing.T, s *Server, version string, change func(map[string]
 }
 func otaTestRelease(s *Server, v, notes string, payload []byte) githubRelease {
 	h := sha256.Sum256(payload)
-	name := fmt.Sprintf("NXT_Retro_File_v%s_BrickPro_%s.zip", v, s.otaSlug())
+	name := s.otaAssetName(v)
 	return githubRelease{Tag: "v" + v, Body: notes, Published: "2026-11-28T10:00:00Z", Assets: []githubAsset{{Name: name, URL: "https://github.com/" + defaultOTARepository + "/releases/download/v" + v + "/" + name, Size: int64(len(payload)), Digest: "sha256:" + hex.EncodeToString(h[:])}}}
 }
 func serveOTA(s *Server, release githubRelease, payload []byte) http.HandlerFunc {

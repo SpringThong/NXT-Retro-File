@@ -25,7 +25,7 @@ func (s *Server) deleteRoutes(w http.ResponseWriter, r *http.Request) bool {
 		return true
 	}
 	if !v.Confirm && r.URL.Path != "/native/trash" {
-		fail(w, errors.New("Cần xác nhận xóa vĩnh viễn trên Brick"))
+		fail(w, errors.New("Cần xác nhận xóa vĩnh viễn trên máy"))
 		return true
 	}
 	t := &Task{ID: randomID(), State: "queued", Op: "delete", Name: "Xóa vĩnh viễn"}

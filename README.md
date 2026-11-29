@@ -1,4 +1,6 @@
-# NXT Retro File 1.2 — TrimUI Brick Pro
+# NXT Retro File 1.2 — TrimUI Brick Pro / Smart Pro S
+
+**Smart Pro S TG5050 / Stock:** use `NXT_Retro_File_v1.2_SmartProS_Stock.zip`, extract to the card root and open **Apps → NXT Retro File** (`Apps/NXT_Retro_File/launch.sh`). The separately compiled frontend uses a native 1280×720 canvas, sharp target-size text/icons and aspect-correct images, QR, video and document previews. The worker selects `SmartProS_Stock` OTA assets and validates device metadata and update journals. Brick Pro assets keep their existing names and layout. See [Smart Pro S notes](docs/SMART_PRO_S_STOCK.md).
 
 NXT Retro File 1.1 added GitHub Releases OTA with complete scrollable release notes and author/donation pages. Author: **Nguyễn Xuân Thông**; email **nxthong1401@gmail.com**; Zalo/MoMo **0339838267**. The supplied bank QR is unchanged in `assets/donate-qr.png`.
 

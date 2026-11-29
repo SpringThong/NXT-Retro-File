@@ -520,7 +520,7 @@ func (s *Server) copyZipFile(z *zip.File, dest, expected string, t *Task) error 
 	}
 	if len(head) >= 20 && string(head[:4]) == "\x7fELF" {
 		if head[4] != 2 || head[5] != 1 || int(head[18])|int(head[19])<<8 != 183 {
-			return errors.New("Gói có chương trình không phải ARM64 của Brick Pro")
+			return errors.New("Gói có chương trình không phải ARM64 của thiết bị")
 		}
 		mode = 0755
 	}

@@ -17,16 +17,16 @@ def main():
    body=json.dumps(v,ensure_ascii=False).encode();self.send_response(200);self.send_header('Content-Type','application/json');self.send_header('Content-Length',str(len(body)));self.end_headers();self.wfile.write(body)
   def do_POST(self):self.send_response(200);self.end_headers();self.wfile.write(b'{"ok":true}')
  server=ThreadingHTTPServer(('127.0.0.1',0),Handler);thread=threading.Thread(target=server.serve_forever,daemon=True);thread.start()
- out=R/'build/previews';out.mkdir(parents=True,exist_ok=True);report={}
+ out=R/os.getenv('NXT_TEST_PREVIEWS','build/previews');out.mkdir(parents=True,exist_ok=True);report={}
  try:
   with tempfile.TemporaryDirectory(prefix='nxt-ota-ui-') as td:
    app=Path(td);(app/'assets').symlink_to(R/'assets');(app/'vendor').symlink_to(R/'vendor');(app/'data').mkdir();ready=app/'data/ready';ready.write_text(f'{server.server_port}\nfixture\n')
    env=os.environ|{'NXT_FILE_READY':str(ready),'SDL_VIDEODRIVER':'dummy','SDL_AUDIODRIVER':'dummy'}
    def run(name,actions):
     (app/'data/preferences.json').unlink(missing_ok=True)
-    result=subprocess.run([str(R/'build/nxt-file-host'),'--actions',actions,'--snapshot',str(out/(name+'.bmp'))],cwd=app,env=env,capture_output=True,text=True,timeout=12)
+    result=subprocess.run((json.loads(os.environ['NXT_TEST_FRONTEND_COMMAND']) if os.getenv('NXT_TEST_FRONTEND_COMMAND') else [str(R/'build/nxt-file-host')])+['--actions',actions,'--snapshot',str(out/(name+'.bmp'))],cwd=app,env=env,capture_output=True,text=True,timeout=12)
     assert result.returncode==0,(name,result.stdout,result.stderr)
-    with Image.open(out/(name+'.bmp')) as im:assert im.size==(1024,768);im.save(out/(name+'.png'))
+    with Image.open(out/(name+'.bmp')) as im:assert im.size==tuple(json.loads(os.getenv('NXT_TEST_RESOLUTION','[1024,768]')));im.save(out/(name+'.png'))
     report[name]=result.stdout.strip();return result.stdout
    begin='menu,'+','.join(['down']*6)+',a'
    first=run('ota_release_notes',begin);last=run('ota_release_notes_last',begin+','+','.join(['r1']*40))
@@ -47,5 +47,5 @@ def main():
    report['usb_windows_screen']=True
    report['about_qr_original_bytes']=True;report['donate_qr_sha256']=got
  finally:server.shutdown();server.server_close();thread.join()
- (R/'build/ota-native.json').write_text(json.dumps(report,ensure_ascii=False,indent=2)+'\n');print(json.dumps(report,ensure_ascii=False,indent=2))
+ (R/os.getenv('NXT_OTA_REPORT','build/ota-native.json')).write_text(json.dumps(report,ensure_ascii=False,indent=2)+'\n');print(json.dumps(report,ensure_ascii=False,indent=2))
 if __name__=='__main__':main()

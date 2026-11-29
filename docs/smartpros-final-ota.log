@@ -1,0 +1,5 @@
+=== RUN   TestOTABuiltSmartProSPackage
+    device_test.go:121: Smart Pro S final ZIP: device, Stock paths, all checksums, transaction and preserved user data passed
+--- PASS: TestOTABuiltSmartProSPackage (0.35s)
+PASS
+ok  	nxtretrofile/worker	0.353s

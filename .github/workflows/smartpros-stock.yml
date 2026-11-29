@@ -1,0 +1,70 @@
+name: Build Smart Pro S Stock
+on:
+  push:
+    branches: [main]
+    paths: ['tools/build_smartpros.sh', 'tools/package_smartpros.py', 'tools/ci_smartpros.sh', 'tests/smartpros.py', '.github/workflows/smartpros-stock.yml']
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: nxt-file-smartpros-stock
+  cancel-in-progress: false
+jobs:
+  stock:
+    runs-on: ubuntu-22.04
+    timeout-minutes: 30
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Add only a missing Smart Pro S asset to an existing release
+        id: release
+        shell: bash
+        run: |
+          VERSION=$(python3 -c 'import json; print(json.load(open("release.json"))["version"])')
+          ASSET="NXT_Retro_File_v${VERSION}_SmartProS_Stock.zip"
+          echo "version=$VERSION" >> "$GITHUB_OUTPUT"
+          if gh release view "v$VERSION" --json assets --jq '.assets[].name' > /tmp/nxt-file-assets.txt; then
+            if grep -Fxq "$ASSET" /tmp/nxt-file-assets.txt; then
+              echo 'build=false' >> "$GITHUB_OUTPUT"
+              echo 'Existing asset is preserved. Increase the version for future changes.'
+            else
+              echo 'build=true' >> "$GITHUB_OUTPUT"
+            fi
+          else
+            echo 'build=false' >> "$GITHUB_OUTPUT"
+            echo 'The regular release workflow builds all device profiles for a new version.'
+          fi
+      - uses: actions/setup-go@v5
+        if: steps.release.outputs.build == 'true'
+        with:
+          go-version: '1.23.12'
+          cache: false
+      - name: Install build and test dependencies
+        if: steps.release.outputs.build == 'true'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y build-essential libsdl2-dev libfreetype6-dev qemu-user python3-pip
+          python3 -m pip install Pillow
+      - name: Build and validate Smart Pro S Stock
+        if: steps.release.outputs.build == 'true'
+        run: bash tools/ci_smartpros.sh
+      - name: Upload the verified package without replacing other devices
+        if: steps.release.outputs.build == 'true'
+        shell: bash
+        run: |
+          TAG="v${{ steps.release.outputs.version }}"
+          gh release upload "$TAG" "release/NXT_Retro_File_v${{ steps.release.outputs.version }}_SmartProS_Stock.zip" release/SHA256SUMS_SmartProS
+          gh release view "$TAG" --json body --jq .body > /tmp/nxt-file-release-notes.md
+          python3 - <<'PY'
+          from pathlib import Path
+          import os
+          p=Path('/tmp/nxt-file-release-notes.md')
+          text=p.read_text()
+          if 'Smart Pro S / Stock' not in text:
+              text+='\n\n### Smart Pro S / Stock\n\n- Thêm gói riêng `SmartProS_Stock` cho TrimUI Smart Pro S TG5050, giao diện toàn màn hình 1280×720; chữ và biểu tượng vẽ ở độ phân giải đích.\n- Giữ đúng tỉ lệ ảnh, video và QR; điều chỉnh vùng đọc PDF/EPUB theo màn hình Smart Pro S.\n- OTA chỉ chọn đúng gói Smart Pro S Stock và từ chối gói Brick Pro. Giữ các chức năng quản lý tệp, Wi-Fi, USB Windows qua ADB, tạm dừng/tiếp tục/hủy, MB/s và ETA của 1.2.\n- Giải nén vào gốc thẻ: `Apps/NXT_Retro_File/launch.sh`; mở **Apps → NXT Retro File**. Giữ thư mục `data` khi cập nhật.\n- Đã kiểm tra ARM64 bằng QEMU, 61 ảnh giao diện, đọc PDF/EPUB, truyền file đối chiếu SHA-256 và OTA. Chưa thử trực tiếp trên Smart Pro S chạy Stock.\n'
+              text+='\nMã nguồn bản Smart Pro S: https://github.com/'+os.environ['GITHUB_REPOSITORY']+'/tree/'+os.environ['GITHUB_SHA']+'\n'
+              p.write_text(text)
+          PY
+          gh release edit "$TAG" --notes-file /tmp/nxt-file-release-notes.md

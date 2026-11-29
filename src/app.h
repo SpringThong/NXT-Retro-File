@@ -5,9 +5,29 @@
 #include <stdint.h>
 #define W 640
 #define H 480
+#ifdef NXT_SMART_PRO_S
+#define PIXEL_W 1280
+#define PIXEL_H 720
+#define SCALE 1.5
+#define SCALE_X 2.0
+#define DEVICE_NAME "TrimUI Smart Pro S"
+#define DEVICE_KEY "smartpros"
+#define DOC_X 32
+#define DOC_Y 123
+#define DOC_W 1216
+#define DOC_H 519
+#else
 #define PIXEL_W 1024
 #define PIXEL_H 768
 #define SCALE 1.6
+#define SCALE_X SCALE
+#define DEVICE_NAME "TrimUI Brick Pro"
+#define DEVICE_KEY "brickpro"
+#define DOC_X 26
+#define DOC_Y 131
+#define DOC_W 973
+#define DOC_H 555
+#endif
 #define PAGE 128
 #define PATHLEN 4096
 #define NAMECAP 768

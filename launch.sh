@@ -1,9 +1,10 @@
 #!/bin/sh
-# NXT Retro File 1.2 — TrimUI Brick Pro, per-ROM package.
+# NXT Retro File 1.2 — TrimUI, per-device and per-ROM package.
 set -u
 DIR="$(CDPATH= cd -- "$(dirname -- "$0")" && pwd)" || exit 1
 cd "$DIR" || exit 1
 [ ! -r "$DIR/rom.conf" ] || . "$DIR/rom.conf"
+[ ! -r "$DIR/device.conf" ] || . "$DIR/device.conf"
 NXT_FILE_VERSION="1.2"
 NXT_FILE_ROM="${NXT_FILE_ROM:-NX Redux}"
 NXT_ROM_KEY="${NXT_ROM_KEY:-nxredux}"
@@ -15,8 +16,7 @@ done
 exec >>data/launch.log 2>&1
 printf '\nNXT Retro File %s (%s) start\n' "$NXT_FILE_VERSION" "$NXT_FILE_ROM"
 case "$(uname -m)" in aarch64|arm64) ;; *) echo 'Requires AArch64 Linux.'; exit 126;; esac
-# DEVICE names vary between ROMs (brickpro, brick, tui-brick-pro, etc.).
-# The package targets Brick Pro; architecture is checked without rejecting ROM aliases.
+# Device aliases vary between ROMs; the compiled programs select their device profile.
 if [ -z "${NXT_FILE_ROOT:-}" ]; then
  if [ -n "${SDCARD_PATH:-}" ] && [ -d "$SDCARD_PATH" ]; then
   NXT_FILE_ROOT="$SDCARD_PATH"
@@ -45,7 +45,7 @@ export LD_LIBRARY_PATH="$NXT_LIBS:${LD_LIBRARY_PATH:-}:/usr/lib:/lib"
 export GOMAXPROCS=2 GOMEMLIMIT=64MiB
 for EXE in nxt-file.elf nxt-file-worker; do [ -x "$EXE" ] || chmod u+x "$EXE" 2>/dev/null || :; done
 {
- printf 'app=NXT Retro File\nversion=%s\nrom=%s\ndevice=%s\narchitecture=%s\n' "$NXT_FILE_VERSION" "$NXT_FILE_ROM" "${DEVICE:-brickpro}" "$(uname -m)"
+ printf 'app=NXT Retro File\nversion=%s\nrom=%s\ndevice=%s\narchitecture=%s\n' "$NXT_FILE_VERSION" "$NXT_FILE_ROM" "${NXT_FILE_DEVICE:-${DEVICE:-brickpro}}" "$(uname -m)"
  printf 'SDL_VIDEODRIVER=%s\nSDCARD_PATH=%s\n' "${SDL_VIDEODRIVER:-automatic}" "$NXT_FILE_ROOT"
 } >data/startup-report.txt
 # Recover an interrupted file transaction before integrity checks or UI startup.

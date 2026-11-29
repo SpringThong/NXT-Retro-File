@@ -28,6 +28,7 @@ type otaFile struct {
 type otaPlan struct {
 	Version string    `json:"version"`
 	ROM     string    `json:"rom"`
+	Device  string    `json:"device,omitempty"`
 	Files   []otaFile `json:"files"`
 	Phase   string    `json:"phase,omitempty"`
 }
@@ -177,6 +178,9 @@ func readOTAPlan(app, name string) (otaPlan, error) {
 	if len(b) > 512*1024 || json.Unmarshal(b, &p) != nil {
 		return p, errors.New("Nhật ký OTA không hợp lệ")
 	}
+	if p.Device != deviceKey() && !(p.Device == "" && deviceKey() == "brickpro") {
+		return p, errors.New("Nhật ký OTA dành cho mẫu máy khác")
+	}
 	if _, ok := romProfile(p.ROM); !ok {
 		return p, errors.New("ROM trong nhật ký OTA không hợp lệ")
 	}
@@ -287,9 +291,14 @@ func (s *Server) prepareOTA(ctx context.Context, zipPath, latest string) error {
 		Version string `json:"version"`
 		ROM     string `json:"rom"`
 		Arch    string `json:"architecture"`
+		Device  string `json:"device_key"`
+		Canvas  []int  `json:"physical_canvas"`
 	}
 	if json.Unmarshal(meta, &info) != nil || info.App != "NXT Retro File" || info.Version != latest || !s.compatibleROM(info.ROM) || info.Arch != "aarch64" {
 		return errors.New("Gói OTA sai ứng dụng, phiên bản, ROM hoặc kiến trúc")
+	}
+	if !matchesDevice(info.Device, info.Canvas) {
+		return errors.New("Gói OTA dành cho mẫu máy hoặc màn hình khác")
 	}
 	b, e := smallZip(files["checksums.sha256"], 256*1024)
 	if e != nil {
@@ -319,7 +328,7 @@ func (s *Server) prepareOTA(ctx context.Context, zipPath, latest string) error {
 			os.RemoveAll(stage)
 		}
 	}()
-	plan := otaPlan{Version: latest, ROM: s.rom.Key}
+	plan := otaPlan{Version: latest, ROM: s.rom.Key, Device: deviceKey()}
 	names := []string{}
 	for n := range files {
 		names = append(names, n)

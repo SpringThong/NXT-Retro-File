@@ -76,6 +76,7 @@ def check(profile,preflight=False,runtime=False,ota_mode=None):
   opened=(app/'data/fixture-ui-opened').exists();assert opened != preflight
   report=(app/'data/startup-report.txt').read_text()
   assert 'version='+json.loads((R/'release.json').read_text())['version']+'\n' in report and 'rom='+profile['rom']+'\n' in report,report
+  if profile.get('device'):assert 'device='+profile['device']+'\n' in report,report
   if not preflight:
    state=json.loads((app/'data/fixture-worker-state.json').read_text())
    assert Path(state['root']).resolve()==card.resolve(),state

@@ -580,9 +580,14 @@ func main() {
 	parent := flag.Int("parent", 0, "launcher PID; exit if it disappears")
 	port := flag.Int("port", 8080, "LAN port")
 	ver := flag.Bool("version", false, "version")
+	deviceInfo := flag.Bool("device-info", false, "compiled device profile")
 	otaApply := flag.String("ota-apply", "", "apply a prepared OTA after UI/worker exit")
 	otaRecover := flag.String("ota-recover", "", "recover an interrupted OTA before startup")
 	flag.Parse()
+	if *deviceInfo {
+		fmt.Println(deviceKey())
+		return
+	}
 	if *otaApply != "" || *otaRecover != "" {
 		target := *otaApply
 		if target == "" {

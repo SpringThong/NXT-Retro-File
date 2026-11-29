@@ -1,0 +1,18 @@
+{
+  "device": "TrimUI Smart Pro S TG5050",
+  "rom": "Stock",
+  "version": "1.2",
+  "ARM64_startup": true,
+  "native_1280x720": true,
+  "stock_launcher": true,
+  "native_controls_snapshots": 37,
+  "PDF_EPUB_RAR": true,
+  "WiFi_transfer_SHA256": true,
+  "transfer_restart_resume": true,
+  "OTA_device_isolation": true,
+  "complete_scrollable_OTA_notes": true,
+  "donate_QR_original_bytes": true,
+  "screenshots": 61,
+  "physical_handheld_tested": false,
+  "scope": "QEMU ARM64 / SDL dummy, host notes UI and loopback transfers; no physical Stock firmware, Wi-Fi or USB speed claim."
+}

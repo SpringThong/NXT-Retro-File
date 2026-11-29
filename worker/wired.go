@@ -52,7 +52,7 @@ func probeWired(sysRoot, procRoot string) WiredStatus {
 		}
 	}
 	if status.Available {
-		status.Message = "ADB của ROM đã sẵn sàng. Cắm cáp dữ liệu, chạy Start_USB_Windows.bat trên PC và nhập PIN của Brick."
+		status.Message = "ADB của ROM đã sẵn sàng. Cắm cáp dữ liệu, chạy Start_USB_Windows.bat trên PC và nhập PIN của máy."
 		if !status.Connected {
 			status.Message = "Có ADB của ROM. Đang chờ cáp USB dữ liệu / PC nhận thiết bị."
 		}

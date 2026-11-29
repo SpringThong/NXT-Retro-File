@@ -44,6 +44,9 @@ jobs:
       - name: Build and validate all five ROM packages
         if: steps.release.outputs.exists != 'true'
         run: bash tools/ci_release.sh
+      - name: Build and validate Smart Pro S Stock
+        if: steps.release.outputs.exists != 'true'
+        run: bash tools/ci_smartpros.sh
       - name: Publish only after all packages and release notes are ready
         if: steps.release.outputs.exists != 'true'
         shell: bash

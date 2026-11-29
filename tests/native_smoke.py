@@ -3,7 +3,7 @@
 from pathlib import Path
 import os,sys,json,tempfile,subprocess,time,urllib.request,zipfile
 from PIL import Image
-R=Path(__file__).resolve().parents[1];out=R/'build/previews';out.mkdir(exist_ok=True)
+R=Path(__file__).resolve().parents[1];out=R/os.getenv('NXT_TEST_PREVIEWS','build/previews');out.mkdir(exist_ok=True)
 command=sys.argv[1:] or [str(R/'build/nxt-file-host')]
 worker=json.loads(os.getenv('NXT_TEST_WORKER_COMMAND','null')) or [str(R/'build/nxt-file-worker-host')]
 report={}
@@ -15,7 +15,9 @@ with tempfile.TemporaryDirectory() as td:
  (card/'Music/config.json').write_text('{"name":"NXT Retro File", "version":"0.2"}\nDòng xem trước thứ hai.')
  Image.new('RGB',(640,400),'#d8ed98').save(card/'Music/cover.png')
  with zipfile.ZipFile(card/'Downloads/Test.zip','w') as z:
-  z.writestr('Tools/Example.pak/launch.sh','#!/bin/sh\nexit 0\n');z.writestr('Tools/Example.pak/pak.json','{"version":"1.0","rom":"NX Redux"}')
+  prefix='Apps/Example' if os.getenv('NXT_FILE_ROM')=='Stock' else 'Tools/Example.pak'
+  z.writestr(prefix+'/launch.sh','#!/bin/sh\nexit 0\n');z.writestr(prefix+'/pak.json',json.dumps({'version':'1.0','rom':os.getenv('NXT_FILE_ROM','NX Redux')}))
+  if os.getenv('NXT_FILE_ROM')=='Stock':z.writestr(prefix+'/config.json','{"launch":"launch.sh"}')
  data=app/'data';ready=data/'ready';p=subprocess.Popen(worker+['-root',str(card),'-data',str(data),'-ready',str(ready),'-port','0'],stderr=subprocess.PIPE)
  try:
   for _ in range(200):
@@ -34,7 +36,7 @@ with tempfile.TemporaryDirectory() as td:
    if proc.returncode:raise RuntimeError(name+': '+proc.stdout+proc.stderr)
    if expected:
     for x in expected:assert x in proc.stdout,(name,x,proc.stdout)
-   im=Image.open(out/(name+'.bmp'));assert im.size==(1024,768);im.save(out/(name+'.png'));report[name]=proc.stdout.strip()
+   im=Image.open(out/(name+'.bmp'));assert im.size==tuple(json.loads(os.getenv('NXT_TEST_RESOLUTION','[1024,768]')));im.save(out/(name+'.png'));report[name]=proc.stdout.strip()
   run('usb_status','x',screen='share',expected=['modal=24'])
   run('settings_dpad','left,down,down,down,down,down,a',expected=['view=5','nav=0'])
   run('settings_l1','l1',expected=['view=5'])
@@ -98,4 +100,4 @@ with tempfile.TemporaryDirectory() as td:
   assert not (card/'B'/('.nxt-copy-'+job)).exists()
   assert (card/'A/menu.bin').stat().st_size==128*1024*1024
  finally:p.terminate();p.wait(timeout=8)
-(R/'build/native-smoke.json').write_text(json.dumps(report,ensure_ascii=False,indent=2));print(json.dumps(report,ensure_ascii=False,indent=2))
+(R/os.getenv('NXT_NATIVE_REPORT','build/native-smoke.json')).write_text(json.dumps(report,ensure_ascii=False,indent=2));print(json.dumps(report,ensure_ascii=False,indent=2))
