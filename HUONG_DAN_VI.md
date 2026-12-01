@@ -1,3 +1,17 @@
+# NXT Retro File 1.5 — Chép bản vá như trên máy tính
+
+1. Đóng app cần vá, mở NXT Retro File.
+2. Copy/move thư mục bản vá vào đúng thư mục cha đang chứa app, hoặc gửi thư mục qua Wi-Fi/USB.
+3. Thư mục cùng tên sẽ được gộp. Với tệp trùng, chọn **Ghi đè / Giữ cả hai / Bỏ qua** bằng ↑↓ và A.
+4. Bấm **X** để bật/tắt **Áp dụng cho tất cả trong lượt này**. B để hủy cả tác vụ đang hỏi.
+5. Chỉ các tệp có trong bản vá được xử lý; các tệp khác được giữ nguyên. Chép đủ checksums.sha256 nếu gói vá có tệp đó.
+6. Chờ chép hoàn tất rồi mở lại app đích. Không chép đè chính NXT Retro File đang chạy; dùng OTA để cập nhật File.
+
+Di chuyển và Bỏ qua: tệp bị bỏ qua vẫn còn ở nguồn. Hủy lượt giữ lại những tệp đã hoàn tất.
+Qua Wi-Fi/USB, trang gửi sẽ chờ lựa chọn trên máy rồi tiếp tục; không cần gửi lại các byte đã nhận đủ.
+Nếu đích là thư mục trong khi nguồn là tệp (hoặc ngược lại), Ghi đè bị chặn để tránh xóa cả thư mục.
+Giải nén ZIP/RAR vẫn tạo thư mục mang tên lưu trữ. Với ZIP bản vá nhỏ, giải nén trước rồi dùng Copy để gộp/ghi đè.
+
 # NXT Retro File 1.2 — TrimUI Brick Pro
 
 Nâng từ bản 0.3.1 Fix1 đã sửa khởi động; giữ tính năng quản lý tệp, xem trước, PDF/EPUB, ZIP/RAR, Wi-Fi và menu Tạm dừng/Tiếp tục/Hủy. Bản 1.2 tối ưu luồng nhận file lớn, giảm tải cho thẻ/giao diện và thêm truyền USB với Windows qua ADB của ROM. Mỗi gói có cấu hình và tệp mở riêng cho ROM.
@@ -139,7 +153,7 @@ Xóa chạy thành tác vụ để giao diện tiếp tục nhận phím. Xóa v
 3. Chọn nhiều tệp, **Chọn thư mục**, hoặc kéo thả một thư mục trên PC.
 4. Chọn Music/Movies/Books hoặc **Chọn thư mục khác trên thẻ…**. Có thể đi sâu và tạo nơi nhận mới.
 5. Bấm gửi. Trên Brick mở yêu cầu, **Y** chọn lại đích nếu muốn, X chọn thư mục rồi A nhận. Gửi nguyên thư mục chỉ cần xác nhận một lần.
-6. Tệp truyền tuần tự theo khối, giữ cấu trúc con. Thư mục/tệp trùng tên được giữ cả hai.
+6. Tệp truyền tuần tự theo khối, giữ cấu trúc con. Thư mục trùng tên được gộp; tệp trùng sẽ hỏi Ghi đè / Giữ cả hai / Bỏ qua trên máy.
 
 Ví dụ `Album/Disc 1/Bài hát.flac`, nhận tại `/Music/Nhạc Việt` sẽ thành `/Music/Nhạc Việt/Album/Disc 1/Bài hát.flac`.
 

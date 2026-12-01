@@ -95,9 +95,9 @@ with tempfile.TemporaryDirectory() as td:
   run('copy_cancel_paused','a,down,a',screen='tasks',expected=['modal=0'])
   assert not any(t['id']==job for t in api('/native/state')['tasks'])
   for _ in range(200):
-   if not (card/'B'/('.nxt-copy-'+job)).exists():break
+   if not list((card/'B').glob('.nxt-copy-'+job+'*')):break
    time.sleep(.01)
-  assert not (card/'B'/('.nxt-copy-'+job)).exists()
+  assert not list((card/'B').glob('.nxt-copy-'+job+'*'))
   assert (card/'A/menu.bin').stat().st_size==128*1024*1024
  finally:p.terminate();p.wait(timeout=8)
 (R/os.getenv('NXT_NATIVE_REPORT','build/native-smoke.json')).write_text(json.dumps(report,ensure_ascii=False,indent=2));print(json.dumps(report,ensure_ascii=False,indent=2))

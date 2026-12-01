@@ -26,10 +26,12 @@ def stage(final=False):
  if final:
   assert re.search(r'^ok\s+nxtretrofile/worker',(R/'build/tests-race.log').read_text(),re.M)
   assert not (R/'build/vet.log').read_text().strip()
-  for name in ['rom-launchers.json','native-smoke-host.json','arm64-programs.json','ota-native.json','performance-native.json','web-e2e.json','transfer-controls-web.json','usb-web.json']:
+  for name in ['rom-launchers.json','native-smoke-host.json','arm64-programs.json','ota-native.json','performance-native.json','web-e2e.json','transfer-controls-web.json','usb-web.json','conflicts-native.json','conflicts-web.json']:
    reports[name]=json.loads((R/'build'/name).read_text())
   assert len(reports['rom-launchers.json'])==5 and all(v['cold_start'] and v['preflight'] and v['root_correct'] and v['cleanup'] and v['user_data_preserved'] and v['ota_apply_restart'] and v['ota_recovery_before_integrity'] for v in reports['rom-launchers.json'].values())
   assert 'wifi_cancel_paused' in reports['native-smoke-host.json']
+  assert reports['conflicts-native.json']['native_overwrite_and_apply_all'] and reports['conflicts-native.json']['native_keep_skip_cancel']
+  assert reports['conflicts-web.json']['folder_merge_preserves_unmatched_data'] and reports['conflicts-web.json']['overwrite_all_SHA256'] and not reports['conflicts-web.json']['javascript_errors']
   assert reports['ota-native.json']['about_qr_original_bytes'] and reports['ota-native.json']['long_notes_scrolling'] and reports['ota-native.json']['maximum_notes_complete'] and reports['ota-native.json']['usb_windows_screen']
   assert reports['usb-web.json']['transfer_40MiB_SHA256'] and reports['usb-web.json']['PIN_required'] and reports['usb-web.json']['disable_closes_access']
   assert reports['performance-native.json']['control_stall']['pending_command_drained_on_exit']
@@ -99,7 +101,7 @@ def main():
  assert '--- PASS: TestOTABuiltPackages' in probe.stdout,probe.stdout
  print(probe.stdout.strip())
  shutil.copyfile(R/'build/ota-packages.log',R/'docs/ota-packages.log')
- for name in ['tests-race.log','vet.log','rom-launchers.json','native-smoke-host.json','arm64-programs.json','ota-native.json','performance-native.json','web-e2e.json','transfer-controls-web.json','usb-web.json']:shutil.copyfile(R/'build'/name,R/'docs'/name)
+ for name in ['tests-race.log','vet.log','rom-launchers.json','native-smoke-host.json','arm64-programs.json','ota-native.json','performance-native.json','web-e2e.json','transfer-controls-web.json','usb-web.json','conflicts-native.json','conflicts-web.json']:shutil.copyfile(R/'build'/name,R/'docs'/name)
  (R/'build-info.json').write_bytes(datajson({'app':'NXT Retro File','version':VERSION,'base':'0.3.1-Fix1','profiles':PROFILES,'physical_handheld_tested':False}))
  (R/'validation.json').write_bytes(datajson({'version':VERSION,'rom_launchers':json.loads((R/'build/rom-launchers.json').read_text()),'arm64_programs':json.loads((R/'build/arm64-programs.json').read_text()),'physical_handheld_tested':False}))
  source=a.out/f'NXT_Retro_File_v{VERSION}_Source.zip';top=f'NXT_Retro_File_v{VERSION}_Source/'

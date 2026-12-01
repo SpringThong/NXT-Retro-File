@@ -2,8 +2,6 @@
 package main
 
 import (
-	"crypto/sha256"
-	"encoding/hex"
 	"encoding/json"
 	"errors"
 	"io"
@@ -84,6 +82,7 @@ func (s *Server) loadState() {
 	}
 	for _, v := range saved {
 		u := v.Upload
+		u.Conflict, u.Policy, u.BatchID = nil, "", ""
 		u.Ticket = v.Secret
 		if !validID(u.ID) || !validID(u.Ticket) {
 			continue
@@ -141,6 +140,7 @@ func (s *Server) beginUpload(w http.ResponseWriter, r *http.Request) {
 		Fingerprint string `json:"fingerprint"`
 		ResumeID    string `json:"resume_id"`
 		Ticket      string `json:"ticket"`
+		BatchID     string `json:"batch_id"`
 	}
 	if !decode(w, r, &v) {
 		return
@@ -203,7 +203,7 @@ func (s *Server) beginUpload(w http.ResponseWriter, r *http.Request) {
 		fail(w, errors.New("Vùng chờ đã đầy; xử lý các tệp trên máy trước"))
 		return
 	}
-	u := &Upload{ID: randomID(), Ticket: randomID(), Name: v.Name, Dest: dest, Size: v.Size, State: "pending", Fingerprint: v.Fingerprint, Updated: time.Now().Unix()}
+	u := &Upload{ID: randomID(), Ticket: randomID(), Name: v.Name, Dest: dest, Size: v.Size, State: "pending", Fingerprint: v.Fingerprint, BatchID: uploadBatch(r, v.BatchID), Updated: time.Now().Unix()}
 	s.uploads[u.ID] = u
 	s.persistUploadsLocked(u)
 	reply(w, map[string]any{"upload": u, "ticket": u.Ticket})
@@ -226,7 +226,7 @@ func (s *Server) accept(w http.ResponseWriter, r *http.Request) {
 	defer s.fsMu.Unlock()
 	s.mu.Lock()
 	u := s.uploads[v.ID]
-	if u == nil || u.State == "done" || u.State == "rejected" || u.State == "canceled" {
+	if u == nil || u.State == "done" || u.State == "skipped" || u.State == "rejected" || u.State == "canceled" {
 		s.mu.Unlock()
 		fail(w, errors.New("Tệp không còn chờ nhận"))
 		return
@@ -431,81 +431,6 @@ func (s *Server) uploadRoute(w http.ResponseWriter, r *http.Request, id string) 
 	}
 	reply(w, out)
 }
-func (s *Server) finishUpload(w http.ResponseWriter, r *http.Request, u *Upload) {
-	var e error
-	f, e := s.openFile("/.nxtfile/staging/"+u.ID+".part", syscall.O_RDWR, 0)
-	digest := ""
-	if e == nil {
-		st, er := f.Stat()
-		if er != nil || st.Size() != u.Size {
-			e = errors.New("Kích thước tệp không khớp")
-		}
-		if e == nil {
-			e = f.Sync()
-		}
-		if e == nil && r.URL.Query().Get("sha256") == "1" {
-			h := sha256.New()
-			_, e = io.CopyBuffer(h, f, make([]byte, 1024*1024))
-			digest = hex.EncodeToString(h.Sum(nil))
-		}
-		f.Close()
-	}
-	s.fsMu.Lock()
-	// Serialize cancellation with the final rename and terminal state update.
-	s.mu.Lock()
-	if u.State != "accepted" && e == nil {
-		e = errors.New("Đã dừng nhận tệp")
-	}
-	s.mu.Unlock()
-	name := ""
-	if e == nil {
-		name, e = s.unique(u.Dest, u.Name)
-	}
-	if e == nil {
-		a, er := s.openDir("/.nxtfile/staging")
-		if er != nil {
-			e = er
-		} else {
-			b, er := s.openDir(u.Dest)
-			if er != nil {
-				e = er
-			} else {
-				e = renameNoReplace(a, u.ID+".part", b, name)
-				if e == nil {
-					b.Sync()
-				}
-				b.Close()
-			}
-			a.Close()
-		}
-	}
-	s.mu.Lock()
-	u.Busy = false
-	if e == nil {
-		u.State = "done"
-		u.Name = name
-		u.SHA256 = digest
-		u.Error = ""
-		s.tasks = append([]*Task{{ID: u.ID, Name: u.Name, Detail: "Đã nhận vào " + u.Dest, State: "done", Total: u.Size, Done: u.Size, Started: time.Now().Unix()}}, s.tasks...)
-	} else if u.State == "accepted" {
-		u.Error = e.Error()
-	}
-	if len(s.tasks) > 96 {
-		s.tasks = s.tasks[:96]
-	}
-	s.persistUploadsLocked(u)
-	out := *u
-	s.mu.Unlock()
-	s.fsMu.Unlock()
-	if e != nil {
-		fail(w, e)
-		return
-	}
-	if out.State == "done" {
-		s.touch()
-	}
-	reply(w, out)
-}
 
 // All upload controls use fsMu before mu, matching acceptance, folder creation
 // and finalization. Unlinking an in-flight staging file also prevents a late
@@ -528,7 +453,7 @@ func (s *Server) controlUpload(w http.ResponseWriter, id, ticket, action string,
 		reply(w, u)
 		return
 	}
-	if u.State == "done" || u.State == "rejected" || u.State == "canceled" {
+	if u.State == "done" || u.State == "skipped" || u.State == "rejected" || u.State == "canceled" {
 		fail(w, errors.New("Tác vụ đã kết thúc"))
 		return
 	}
@@ -554,10 +479,13 @@ func (s *Server) controlUpload(w http.ResponseWriter, id, ticket, action string,
 		if c.ID != id && c.ParentID != id {
 			continue
 		}
-		if c.State == "done" || c.State == "rejected" || c.State == "canceled" {
+		if c.State == "done" || c.State == "skipped" || c.State == "rejected" || c.State == "canceled" {
 			continue
 		}
 		c.State, c.Error, c.Updated = state, "", time.Now().Unix()
+		if action == "cancel" {
+			c.Conflict = nil
+		}
 		if action == "cancel" && !c.Directory {
 			// Keep completed files; remove only the private unfinished bytes.
 			d, e := s.openDir("/.nxtfile/staging")

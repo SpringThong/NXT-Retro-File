@@ -1,0 +1,10 @@
+{
+  "folder_merge_preserves_unmatched_data": true,
+  "overwrite_all_SHA256": true,
+  "executable_permissions_preserved": true,
+  "keep_both_batch": true,
+  "skip_preserves_original": true,
+  "cancel_waiting_conflict": true,
+  "pause_resume_conflict_without_retransmit": true,
+  "javascript_errors": []
+}

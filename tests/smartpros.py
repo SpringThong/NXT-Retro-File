@@ -31,6 +31,7 @@ def main():
         'NXT_NATIVE_REPORT': 'build/smartpros-native.json',
         'NXT_OTA_REPORT': 'build/smartpros-ota-ui.json',
         'NXT_DOCUMENT_REPORT': 'build/smartpros-documents.json',
+        'NXT_CONFLICT_REPORT': 'build/smartpros-conflicts-native.json',
         'NXT_TEST_REPORT': 'smartpros-transfer.json',
     }
 
@@ -90,6 +91,7 @@ def main():
     print('ARM64 startup and 6 main screens: passed', flush=True)
 
     run(['python3', 'tests/native_smoke.py'] + frontend, 'native-controls')
+    run(['python3', 'tests/conflicts_native.py'], 'conflict-controls')
     run(['python3', 'tests/documents_native.py'], 'documents', timeout=300)
     ota_frontend = [str(args.host_ui.resolve())] if args.host_ui else frontend
     run(['python3', 'tests/ota_native.py'], 'ota-ui', {'NXT_TEST_FRONTEND_COMMAND': json.dumps(ota_frontend)})
@@ -111,7 +113,7 @@ def main():
         'ARM64_startup': True, 'native_1280x720': True, 'stock_launcher': True,
         'native_controls_snapshots': len(native), 'PDF_EPUB_RAR': True,
         'WiFi_transfer_SHA256': True, 'transfer_restart_resume': True,
-        'OTA_device_isolation': True, 'complete_scrollable_OTA_notes': True,
+        'OTA_device_isolation': True, 'desktop_conflict_controls': True, 'complete_scrollable_OTA_notes': True,
         'donate_QR_original_bytes': True, 'screenshots': len(list(output.glob('*.png'))),
         'physical_handheld_tested': False,
         'scope': 'QEMU ARM64 / SDL dummy, host notes UI and loopback transfers; no physical Stock firmware, Wi-Fi or USB speed claim.',

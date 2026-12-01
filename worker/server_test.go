@@ -43,7 +43,7 @@ func newRig(t *testing.T) *rig {
 		r.native.Close()
 		r.lan.Close()
 		close(s.stop)
-		time.Sleep(100 * time.Millisecond)
+		<-s.jobsDone
 		s.rootFD.Close()
 	})
 	return r
@@ -160,6 +160,15 @@ func TestUploadAcceptResumeKeepBothAndHash(t *testing.T) {
 	}
 	var u Upload
 	json.Unmarshal(b, &u)
+	if u.Conflict == nil {
+		t.Fatal("missing collision prompt")
+	}
+	chooseConflict(t, r, *u.Conflict, "keep", false)
+	c, b = r.req(t, false, "POST", "/api/uploads/"+id+"?finish=1&sha256=1", map[string]string{}, ticket)
+	if c != 200 {
+		t.Fatal(c, string(b))
+	}
+	json.Unmarshal(b, &u)
 	hash := sha256.Sum256(payload)
 	if u.SHA256 != hex.EncodeToString(hash[:]) {
 		t.Fatal("SHA mismatch")
@@ -215,6 +224,9 @@ func TestCopyMoveTrashRestoreAndPagination(t *testing.T) {
 		}
 		var v map[string]string
 		json.Unmarshal(b, &v)
+		if move {
+			chooseConflict(t, r, nextConflict(t, r), "keep", false)
+		}
 		task := waitTask(t, r.s, v["id"])
 		if task.State != "done" {
 			t.Fatal(task.Error)

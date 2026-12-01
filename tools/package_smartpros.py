@@ -76,13 +76,15 @@ def stage(report=None):
 • Vẽ chữ, biểu tượng trực tiếp ở độ phân giải đích; giữ đúng tỉ lệ ảnh, video, PDF và mã QR.
 • Khung đọc PDF/EPUB được chỉnh theo màn hình Smart Pro S.
 • OTA chọn gói SmartProS_Stock và từ chối gói Brick Pro dù cùng ROM Stock.
+• Thêm Ghi đè / Giữ cả hai / Bỏ qua và Áp dụng cho tất cả cho copy/move, Wi-Fi/USB.
+• Gộp thư mục bản vá, giữ tệp không có trong bản vá; giữ quyền chạy của launch.sh và chương trình.
 • Giữ các tính năng 1.2: quản lý tệp, Wi-Fi, tạm dừng/tiếp tục/hủy, tốc độ MB/s và thời gian còn lại.
 • USB với Windows sử dụng ADB của ROM và gói USB Windows trên GitHub; cần cáp dữ liệu, ADB hoạt động và Android Platform Tools.
 • Giữ thông tin Nguyễn Xuân Thông, liên hệ và QR donate nguyên bản.
 
 Đã kiểm tra phần mềm/giả lập ARM64; chưa thử trực tiếp trên Smart Pro S chạy Stock.
 '''
-    (APP / 'assets/release-notes.txt').write_text(notes)
+    (APP / 'assets/release-notes.txt').write_text((R / 'RELEASE_NOTES.md').read_text() + '\n' + notes)
     instructions = f'''NXT Retro File {VERSION} — TrimUI Smart Pro S TG5050 / Stock
 
 1. Thoát ứng dụng trước khi cài hoặc cập nhật.
@@ -127,7 +129,7 @@ def main():
     if not args.stage:
         report = json.loads((R / 'build/smartpros.json').read_text())
         assert report['ARM64_startup'] and report['native_1280x720'] and report['stock_launcher']
-        assert report['WiFi_transfer_SHA256'] and report['OTA_device_isolation']
+        assert report['WiFi_transfer_SHA256'] and report['OTA_device_isolation'] and report['desktop_conflict_controls']
         assert report['donate_QR_original_bytes']
     stage(report)
     if args.stage:

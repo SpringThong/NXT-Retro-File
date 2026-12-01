@@ -26,12 +26,15 @@ import (
 	"time"
 )
 
-const version = "1.2"
+const version = "1.5"
 
 //go:embed web.html
 var webPage []byte
 
 type Upload struct {
+	Conflict    *FileConflict `json:"conflict,omitempty"`
+	Policy      string        `json:"-"`
+	BatchID     string        `json:"-"`
 	entryLookup map[string]FolderEntry
 	childLookup map[string]string
 	Directory   bool          `json:"directory,omitempty"`
@@ -76,6 +79,7 @@ type Server struct {
 	appPath                string
 	mu                     sync.Mutex
 	fsMu                   sync.Mutex
+	beforeFileCommit       func(string) // internal fault-injection seam; nil in production
 	enabled                bool
 	usbOnly                bool
 	usbProbe               func() WiredStatus
@@ -84,6 +88,7 @@ type Server struct {
 	localPort              int
 	lanPort                int
 	uploads                map[string]*Upload
+	batchPolicies          map[string]string
 	tasks                  []*Task
 	trash                  []Trash
 	sessions               map[string]Session
@@ -474,6 +479,9 @@ func (s *Server) route(w http.ResponseWriter, r *http.Request, native bool) {
 	case p == "/api/extract" && r.Method == "POST":
 		s.queueExtract(w, r)
 		return
+	case p == "/native/conflict" && r.Method == "POST":
+		s.resolveConflict(w, r)
+		return
 	case p == "/api/task" && r.Method == "POST":
 		var v struct {
 			ID     string `json:"id"`
@@ -541,7 +549,7 @@ func (s *Server) state(w http.ResponseWriter) {
 		}
 	}
 	sort.Slice(incoming, func(i, j int) bool { return incoming[i].ID < incoming[j].ID })
-	out := map[string]any{"revision": s.revision, "version": version, "disk": disk, "share": s.enabled, "usb_only": s.usbOnly, "pin": s.pin, "port": s.lanPort, "ips": ips, "incoming": incoming, "tasks": s.visibleTasksLocked(), "scan": s.scan, "ota": ota}
+	out := map[string]any{"revision": s.revision, "version": version, "disk": disk, "share": s.enabled, "usb_only": s.usbOnly, "pin": s.pin, "port": s.lanPort, "ips": ips, "incoming": incoming, "tasks": s.visibleTasksLocked(), "scan": s.scan, "ota": ota, "conflict": s.firstConflictLocked()}
 	s.mu.Unlock()
 	reply(w, out)
 }

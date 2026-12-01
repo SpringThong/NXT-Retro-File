@@ -24,6 +24,7 @@ python3 tests/rom_launchers.py
 python3 tests/native_smoke.py
 cp build/native-smoke.json build/native-smoke-host.json
 python3 tests/ota_native.py
+python3 tests/conflicts_native.py
 NXT_WEB_TOOLS="${RUNNER_TEMP:-$ROOT/build}/nxt-file-web-tests"
 npm install --prefix "$NXT_WEB_TOOLS" --no-package-lock --ignore-scripts playwright@1.62.1
 export NODE_PATH="$NXT_WEB_TOOLS/node_modules"
@@ -46,6 +47,7 @@ export NXT_TEST_CHROME="$NXT_WEB_TOOLS/chrome-headless-shell-linux64/chrome-head
 node tests/web_e2e.cjs > build/web-e2e.json
 node tests/task_controls_web.cjs > build/transfer-controls-web.json
 node tests/usb_web_e2e.cjs > build/usb-web.json
+node tests/conflicts_web.cjs > build/conflicts-web.json
 
 if [ ! -f "$SDK_CACHE/sdl-dummy/lib/libSDL2.so" ]; then
  tar -xf "$SDK_CACHE/SDL2-2.26.1.tar.gz" -C "$SDK_CACHE"

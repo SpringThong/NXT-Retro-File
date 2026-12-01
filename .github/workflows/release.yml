@@ -52,6 +52,6 @@ jobs:
         shell: bash
         run: |
           TAG="v${{ steps.release.outputs.version }}"
-          gh release create "$TAG" --draft --title "NXT Retro File ${{ steps.release.outputs.version }}" --notes-file RELEASE_NOTES.md
+          gh release create "$TAG" --target "$GITHUB_SHA" --draft --title "NXT Retro File ${{ steps.release.outputs.version }}" --notes-file RELEASE_NOTES.md
           gh release upload "$TAG" release/*.zip release/SHA256SUMS
           gh release edit "$TAG" --draft=false --latest

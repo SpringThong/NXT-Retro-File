@@ -23,13 +23,13 @@ func TestOTADeviceIsolation(t *testing.T) {
 		t.Run(model, func(t *testing.T) {
 			testDevice(t, model)
 			r := newRig(t)
-			wanted := "NXT_Retro_File_v1.3_" + model + "_Stock.zip"
-			if r.s.otaAssetName("1.3") != wanted {
-				t.Fatal(r.s.otaAssetName("1.3"))
+			wanted := "NXT_Retro_File_v1.6_" + model + "_Stock.zip"
+			if r.s.otaAssetName("1.6") != wanted {
+				t.Fatal(r.s.otaAssetName("1.6"))
 			}
 			for _, wrong := range []string{"device", "canvas"} {
 				t.Run(wrong, func(t *testing.T) {
-					payload := otaTestZip(t, r.s, "1.3", func(files map[string][]byte) {
+					payload := otaTestZip(t, r.s, "1.6", func(files map[string][]byte) {
 						var info map[string]any
 						json.Unmarshal(files["build-info.json"], &info)
 						if model == "SmartProS" {
@@ -46,13 +46,13 @@ func TestOTADeviceIsolation(t *testing.T) {
 					})
 					path := filepath.Join(t.TempDir(), "wrong.zip")
 					os.WriteFile(path, payload, 0600)
-					if err := r.s.prepareOTA(context.Background(), path, "1.3"); err == nil {
+					if err := r.s.prepareOTA(context.Background(), path, "1.6"); err == nil {
 						t.Fatal("cross-device or wrong-resolution package accepted")
 					}
 				})
 			}
-			payload := otaTestZip(t, r.s, "1.3", nil)
-			release := otaTestRelease(r.s, "1.3", "Đúng mẫu máy.\nDÒNG CUỐI.", payload)
+			payload := otaTestZip(t, r.s, "1.6", nil)
+			release := otaTestRelease(r.s, "1.6", "Đúng mẫu máy.\nDÒNG CUỐI.", payload)
 			other := "SmartProS"
 			if model == "SmartProS" {
 				other = "BrickPro"

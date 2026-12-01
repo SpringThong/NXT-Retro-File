@@ -17,21 +17,24 @@ import (
 )
 
 type Task struct {
-	PurgeIDs []string     `json:"-"`
-	Install  *InstallPlan `json:"-"`
-	Restore  *AppBackup   `json:"-"`
-	ID       string       `json:"id"`
-	Name     string       `json:"name"`
-	Detail   string       `json:"detail"`
-	State    string       `json:"state"`
-	Total    int64        `json:"total"`
-	Done     int64        `json:"done"`
-	Error    string       `json:"error,omitempty"`
-	Started  int64        `json:"started"`
-	Reserved int64        `json:"-"`
-	Paths    []string     `json:"-"`
-	Dest     string       `json:"-"`
-	Op       string       `json:"-"`
+	Conflict *FileConflict `json:"conflict,omitempty"`
+	Policy   string        `json:"-"`
+	Skipped  int           `json:"skipped,omitempty"`
+	PurgeIDs []string      `json:"-"`
+	Install  *InstallPlan  `json:"-"`
+	Restore  *AppBackup    `json:"-"`
+	ID       string        `json:"id"`
+	Name     string        `json:"name"`
+	Detail   string        `json:"detail"`
+	State    string        `json:"state"`
+	Total    int64         `json:"total"`
+	Done     int64         `json:"done"`
+	Error    string        `json:"error,omitempty"`
+	Started  int64         `json:"started"`
+	Reserved int64         `json:"-"`
+	Paths    []string      `json:"-"`
+	Dest     string        `json:"-"`
+	Op       string        `json:"-"`
 }
 type Trash struct {
 	ID       string `json:"id"`
@@ -128,11 +131,21 @@ func (s *Server) queueCopy(w http.ResponseWriter, r *http.Request) {
 			fail(w, e)
 			return
 		}
-		if dest == p || strings.HasPrefix(dest, p+"/") || path.Dir(p) == dest {
+		if strings.EqualFold(dest, p) || strings.HasPrefix(strings.ToLower(dest), strings.ToLower(p)+"/") || strings.EqualFold(path.Dir(p), dest) {
 			fail(w, errors.New("Đích trùng nguồn hoặc nằm trong nguồn"))
 			return
 		}
-		if e = s.writable(path.Join(dest, path.Base(p))); e != nil {
+		info, statErr := s.entryInfo(p)
+		if statErr != nil {
+			fail(w, statErr)
+			return
+		}
+		if info.IsDir() {
+			e = s.writableFolder(path.Join(dest, path.Base(p)))
+		} else {
+			e = s.writable(path.Join(dest, path.Base(p)))
+		}
+		if e != nil {
 			fail(w, e)
 			return
 		}
@@ -227,6 +240,7 @@ func (s *Server) runJobs() {
 			}
 			s.mu.Lock()
 			t.Reserved = 0
+			t.Conflict = nil
 			if t.State == "canceled" {
 				// A cancel received after the last chunk must remain terminal.
 				t.Error = ""
@@ -245,7 +259,6 @@ func (s *Server) runJobs() {
 	}
 }
 func (s *Server) copyJob(t *Task) error {
-	sizes := []int64{}
 	var total int64
 	count := 0
 	for _, p := range t.Paths {
@@ -256,7 +269,6 @@ func (s *Server) copyJob(t *Task) error {
 		if e != nil {
 			return e
 		}
-		sizes = append(sizes, n)
 		total += n
 	}
 	s.mu.Lock()
@@ -274,58 +286,9 @@ func (s *Server) copyJob(t *Task) error {
 		t.Reserved = total
 		s.mu.Unlock()
 	}
-	for i, p := range t.Paths {
-		if e := s.checkTask(t); e != nil {
-			return e
-		}
-		s.fsMu.Lock()
-		name, e := s.unique(t.Dest, path.Base(p))
-		s.fsMu.Unlock()
-		if e != nil {
-			return e
-		}
-		if t.Op == "move" {
-			s.fsMu.Lock()
-			a, e := s.openDir(path.Dir(p))
-			if e == nil {
-				b, be := s.openDir(t.Dest)
-				if be != nil {
-					e = be
-				} else {
-					e = renameNoReplace(a, path.Base(p), b, name)
-					b.Close()
-				}
-				a.Close()
-			}
-			s.fsMu.Unlock()
-			if e != nil {
-				return e
-			}
-			s.addBytes(t, sizes[i])
-			continue
-		}
-		temp := path.Join(t.Dest, ".nxt-copy-"+t.ID)
-		if e = s.copyTree(p, temp, t); e != nil {
-			s.removeTree(temp)
-			return e
-		}
-		if e = s.checkTask(t); e != nil {
-			s.removeTree(temp)
-			return e
-		}
-		s.fsMu.Lock()
-		a, e := s.openDir(t.Dest)
-		if e == nil {
-			name, e = s.unique(t.Dest, path.Base(p))
-			if e == nil {
-				e = renameNoReplace(a, path.Base(temp), a, name)
-			}
-			a.Close()
-		}
-		s.fsMu.Unlock()
-		if e != nil {
-			s.removeTree(temp)
-			return e
+	for _, p := range t.Paths {
+		if err := s.transferNode(p, path.Join(t.Dest, path.Base(p)), t); err != nil {
+			return err
 		}
 	}
 	return nil

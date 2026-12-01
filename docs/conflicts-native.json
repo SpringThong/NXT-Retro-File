@@ -1,0 +1,11 @@
+{
+  "conflict_copy_prompt": "control_state view=0 nav=0 navIndex=0 settings=0 dark=0 split=1 large=0 modal=25 preview=0 modal_cursor=0\nnative_startup=ok",
+  "conflict_apply_all": "control_state view=0 nav=0 navIndex=0 settings=0 dark=0 split=1 large=0 modal=25 preview=0 modal_cursor=0\nnative_startup=ok",
+  "conflict_overwrite_all": "control_state view=0 nav=0 navIndex=0 settings=0 dark=0 split=1 large=0 modal=0 preview=0 modal_cursor=0\nnative_startup=ok",
+  "folder_patch_preserves_other_data": true,
+  "native_overwrite_and_apply_all": true,
+  "conflict_keep_both": "control_state view=0 nav=0 navIndex=0 settings=0 dark=0 split=1 large=0 modal=0 preview=0 modal_cursor=1\nnative_startup=ok",
+  "conflict_skip": "control_state view=0 nav=0 navIndex=0 settings=0 dark=0 split=1 large=0 modal=0 preview=0 modal_cursor=2\nnative_startup=ok",
+  "conflict_cancel": "control_state view=0 nav=0 navIndex=0 settings=0 dark=0 split=1 large=0 modal=0 preview=0 modal_cursor=0\nnative_startup=ok",
+  "native_keep_skip_cancel": true
+}

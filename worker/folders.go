@@ -83,7 +83,7 @@ func (s *Server) folderRoutes(w http.ResponseWriter, r *http.Request) bool {
 			dest = "/Downloads"
 		}
 		dest, e := cleanPath(dest)
-		if e != nil || s.protected(path.Join(dest, v.Name)) {
+		if e != nil || s.writableFolder(path.Join(dest, v.Name)) != nil {
 			fail(w, errors.New("Đích không hợp lệ"))
 			return true
 		}
@@ -206,7 +206,7 @@ func (s *Server) folderRoutes(w http.ResponseWriter, r *http.Request) bool {
 			}
 			done := map[string]bool{}
 			for _, child := range s.uploads {
-				if child.ParentID == g.ID && child.State == "done" {
+				if child.ParentID == g.ID && (child.State == "done" || child.State == "skipped") {
 					done[child.Relative] = true
 				}
 			}
@@ -268,19 +268,38 @@ func (s *Server) acceptFolder(w http.ResponseWriter, u *Upload, accept bool, des
 			fail(w, e)
 			return
 		}
-		if e = s.writable(path.Join(p, name)); e != nil {
+		if e = s.writableFolder(path.Join(p, name)); e != nil {
 			fail(w, e)
 			return
 		}
-		unique, e := s.unique(p, name)
-		if e != nil {
+		root = path.Join(p, name)
+		info, e := s.entryInfo(root)
+		if e != nil && !errors.Is(e, syscall.ENOENT) {
 			fail(w, e)
 			return
 		}
-		root = path.Join(p, unique)
-		if e = s.mkdirInternal(root); e != nil {
-			fail(w, e)
+		if e == nil && !info.IsDir() {
+			fail(w, errors.New("Đích có tệp trùng tên thư mục; hãy đổi tên hoặc chọn nơi nhận khác"))
 			return
+		}
+		// Validate the full approved manifest before creating any files.
+		for _, entry := range u.Entries {
+			target := path.Join(root, entry.Path)
+			if entry.Directory {
+				e = s.writableFolder(target)
+			} else {
+				e = s.writable(target)
+			}
+			if e != nil {
+				fail(w, e)
+				return
+			}
+		}
+		if info == nil {
+			if e = s.mkdirInternal(root); e != nil {
+				fail(w, e)
+				return
+			}
 		}
 		for _, a := range u.Entries {
 			if a.Directory {

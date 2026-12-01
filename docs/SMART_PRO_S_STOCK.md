@@ -2,7 +2,7 @@
 
 Target: TrimUI Smart Pro S TG5050, ARM64 Linux, Stock. This is a separate frontend/worker build, not a renamed Brick Pro ZIP.
 
-Extract `NXT_Retro_File_v1.2_SmartProS_Stock.zip` to the SD card root. The entry is `Apps/NXT_Retro_File/launch.sh`, selected by the accompanying `config.json`. Open **Apps → NXT Retro File**. Preserve `Apps/NXT_Retro_File/data` when updating.
+Extract `NXT_Retro_File_v1.5_SmartProS_Stock.zip` to the SD card root. The entry is `Apps/NXT_Retro_File/launch.sh`, selected by the accompanying `config.json`. Open **Apps → NXT Retro File**. Preserve `Apps/NXT_Retro_File/data` when updating.
 
 The UI renders into a 1280×720 canvas and opens an SDL window at exactly that resolution. Horizontal layout positions use the wider screen while FreeType text and icons remain proportionate and render at their final pixel sizes. QR modules remain square; donation QR and other images retain their aspect ratios. PDF/EPUB renders use a 1216×519 content area within this canvas. No SDK loader, libc or test SDL is shipped.
 
@@ -17,9 +17,11 @@ sh tools/build_smartpros.sh
 python3 tools/package_smartpros.py --stage
 python3 tests/smartpros.py --qemu /path/qemu-aarch64 --sysroot /path/arm64/libc --sdl /path/test-only-sdl/lib --host-ui build/nxt-file-smartpros-host
 python3 tools/package_smartpros.py --out release
-NXT_TEST_SMARTPROS_PACKAGE="$PWD/release/NXT_Retro_File_v1.2_SmartProS_Stock.zip" "$GO" test -buildvcs=false -run '^TestOTABuiltSmartProSPackage$' -count=1 -v ./worker
+NXT_TEST_SMARTPROS_PACKAGE="$PWD/release/NXT_Retro_File_v1.5_SmartProS_Stock.zip" "$GO" test -buildvcs=false -run '^TestOTABuiltSmartProSPackage$' -count=1 -v ./worker
 ```
 
 `tools/ci_smartpros.sh` runs the complete build/check/package sequence and is also part of future regular releases. The one-time Smart Pro S workflow can add a missing device asset to an existing release without overwriting other assets. All reported checks are software/QEMU/loopback checks; no physical device test or Wi-Fi/USB throughput claim is made.
 
 Primary hardware reference: https://github.com/trimui/firmware_smartpro_s (TG5050; SDL resolution 1280×720). Build ABI uses the official ARM64 TrimUI GCC 7.5 SDK with a baseline ARMv8-A ISA compatible with Cortex-A55.
+
+Version 1.5 adds the same native conflict dialog and per-file atomic replacement on this target. `tests/smartpros.py` runs `tests/conflicts_native.py` against the compiled ARM64 Smart Pro S frontend and worker.

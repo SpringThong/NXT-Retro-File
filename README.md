@@ -1,6 +1,12 @@
-# NXT Retro File 1.2 — TrimUI Brick Pro / Smart Pro S
+# NXT Retro File 1.5 — TrimUI Brick Pro / Smart Pro S
 
-**Smart Pro S TG5050 / Stock:** use `NXT_Retro_File_v1.2_SmartProS_Stock.zip`, extract to the card root and open **Apps → NXT Retro File** (`Apps/NXT_Retro_File/launch.sh`). The separately compiled frontend uses a native 1280×720 canvas, sharp target-size text/icons and aspect-correct images, QR, video and document previews. The worker selects `SmartProS_Stock` OTA assets and validates device metadata and update journals. Brick Pro assets keep their existing names and layout. See [Smart Pro S notes](docs/SMART_PRO_S_STOCK.md).
+**Smart Pro S TG5050 / Stock:** use `NXT_Retro_File_v1.5_SmartProS_Stock.zip`, extract to the card root and open **Apps → NXT Retro File** (`Apps/NXT_Retro_File/launch.sh`). The separately compiled frontend uses a native 1280×720 canvas, sharp target-size text/icons and aspect-correct images, QR, video and document previews. The worker selects `SmartProS_Stock` OTA assets and validates device metadata and update journals. Brick Pro assets keep their existing names and layout. See [Smart Pro S notes](docs/SMART_PRO_S_STOCK.md).
+
+## Version 1.5: desktop-style patch copying
+
+Copy/move now merge matching folders and ask **Overwrite / Keep both / Skip** for each duplicate file. **Apply to all** is scoped to the current task or approved transfer batch. Wi-Fi and USB use the same device-side confirmation; the sender waits without retransmitting completed bytes. Unmatched files and user data remain in place. Replacements use completed staging files and an atomic rename; executable modes are preserved. Cancel keeps unfinished destinations unchanged and retains completed files. File/directory type mismatches cannot silently replace a whole directory.
+
+For an app patch, close the destination app, copy the supplied patch folder to its existing parent and choose Overwrite (optionally Apply to all). Include the patch's checksum manifest when supplied, then wait for completion before reopening. Self-update still uses OTA, since the running file manager protects its own files. Generic ZIP/RAR extraction retains its named output folder; extract a partial patch first, then copy its app folder with the new merge/overwrite controls. Full application ZIP installation remains a separate backup/install feature.
 
 NXT Retro File 1.1 added GitHub Releases OTA with complete scrollable release notes and author/donation pages. Author: **Nguyễn Xuân Thông**; email **nxthong1401@gmail.com**; Zalo/MoMo **0339838267**. The supplied bank QR is unchanged in `assets/donate-qr.png`.
 

@@ -31,17 +31,19 @@
 #define PAGE 128
 #define PATHLEN 4096
 #define NAMECAP 768
-#define VERSION "1.2"
+#define VERSION "1.5"
 typedef struct{char name[NAMECAP],path[PATHLEN],kind[20];int64_t size;int64_t modified;}Entry;
 typedef struct{char path[PATHLEN];Entry es[PAGE];int count,total,offset,cursor,top,loading;int64_t bytes;}Pane;
-typedef struct{char id[80],name[NAMECAP],detail[PATHLEN],state[32],error[256],dest[PATHLEN];int64_t total,done,started;int upload,directory;double speed;}Task;
+typedef struct{char id[80],name[NAMECAP],detail[PATHLEN],state[32],error[256],dest[PATHLEN];int64_t total,done,started;int upload,directory,skipped;double speed;}Task;
 typedef struct{char id[80],name[NAMECAP],original[PATHLEN];}Trash;
 typedef struct{char state[32],current[40],latest[40],rom[48],repository[180],published[64],notes[131080],message[768],error[768];int64_t size,done;int available;}OTAState;
-typedef struct{OTAState ota;uint64_t total,free,available;int64_t revision;int readonly,share,usbMode;char pin[12],ip[64];int port;int64_t counts[6],sizes[6],files;int scanDone;Task incoming[20],tasks[80];int incCount,taskCount;}Status;
+typedef struct{char id[80],source[PATHLEN],dest[PATHLEN];int64_t size,oldSize;int canOverwrite;}FileConflict;
+typedef struct{FileConflict conflict;OTAState ota;uint64_t total,free,available;int64_t revision;int readonly,share,usbMode;char pin[12],ip[64];int port;int64_t counts[6],sizes[6],files;int scanDone;Task incoming[20],tasks[80];int incCount,taskCount;}Status;
 enum{HOME,FILES,SHARE,TASKS,NXT,PREFS};
 enum{NONE,UP,DOWN,LEFT,RIGHT,OK,BACK,SELECTFILE,OPTIONS,PREVVIEW,NEXTVIEW,SWITCHPANE,SHOWTASKS,SETTINGS};
-enum{M_NONE,M_INFO,M_OPTIONS,M_COPY,M_RENAME,M_MKDIR,M_RECEIVE,M_DELETE,M_TRASH,M_SETTINGS,M_EXIT,M_KEYBOARD,M_DEST,M_ZIP,M_FOLDER,M_INSTALL,M_BACKUPS,M_ROLLBACK,M_ARCHIVE_OPTIONS,M_PERMANENT,M_TASK,M_OTA,M_OTA_CONFIRM,M_ABOUT,M_USB};
+enum{M_NONE,M_INFO,M_OPTIONS,M_COPY,M_RENAME,M_MKDIR,M_RECEIVE,M_DELETE,M_TRASH,M_SETTINGS,M_EXIT,M_KEYBOARD,M_DEST,M_ZIP,M_FOLDER,M_INSTALL,M_BACKUPS,M_ROLLBACK,M_ARCHIVE_OPTIONS,M_PERMANENT,M_TASK,M_OTA,M_OTA_CONFIRM,M_ABOUT,M_USB,M_CONFLICT};
 typedef struct{int type,cursor;char title[256],body[6000],input[NAMECAP];int backType,mode,fromBasket,destChoice;char receiveID[80];Entry file;}Modal;
+void presentConflict(void);
 int queueAction(const char*route,const char*body,const char*success);
 extern Pane panes[2];extern Status status;extern int view,activePane,dark,split,sortOrder,running;
 extern Entry selected[128],basket[128];extern int selectedCount,basketCount;extern Modal modal;

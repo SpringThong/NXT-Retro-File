@@ -218,7 +218,7 @@ func TestNativeOpenPinsInodeAndLANIsDenied(t *testing.T) {
 		t.Fatal("lease still open")
 	}
 }
-func TestFolderTransferNestedSingleApprovalResumeAndKeepBoth(t *testing.T) {
+func TestFolderTransferNestedSingleApprovalResumeAndMerge(t *testing.T) {
 	r := newRig(t)
 	r.login(t)
 	os.Mkdir(filepath.Join(r.s.root, "B/Album"), 0755)
@@ -293,7 +293,7 @@ func TestFolderTransferNestedSingleApprovalResumeAndKeepBoth(t *testing.T) {
 	r.s.mu.Lock()
 	out := *r.s.uploads[g.ID]
 	r.s.mu.Unlock()
-	if out.State != "done" || out.Offset != 15 || out.Root == "/B/Album" {
+	if out.State != "done" || out.Offset != 15 || out.Root != "/B/Album" {
 		t.Fatal("folder result", out.State, out.Offset, out.Root)
 	}
 	if st, e := os.Stat(filepath.Join(r.s.root, strings.TrimPrefix(out.Root, "/"), "Empty")); e != nil || !st.IsDir() {

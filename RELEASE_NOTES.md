@@ -1,22 +1,24 @@
-# NXT Retro File 1.2
+# NXT Retro File 1.5
 
-Ngày phát hành: 2026-11-28
+Ngày phát hành: 2026-12-01
 
 ## Thay đổi trong bản cập nhật
 
-- Tối ưu nhận file lớn qua Wi-Fi: giảm ghi metadata và đồng bộ thẻ lặp sau mỗi khối; vẫn lấy vị trí truyền tiếp từ tệp tải dở khi mở lại.
-- Gom các lần đọc TCP nhỏ trước khi ghi thẻ, tái dùng bộ đệm nhỏ và tự điều chỉnh cỡ khối gửi từ 1 tới 32 MiB theo kết nối; không giữ cả khối lớn trong RAM của Brick.
-- Tạm nhường việc quét/đếm thẻ cho các tác vụ đang truyền hoặc sao chép. Giảm dữ liệu trạng thái và bỏ giữ khóa truyền trong khi gửi phản hồi cho giao diện.
-- Tạm dừng, tiếp tục và hủy chạy qua luồng I/O nền để giao diện tiếp tục nhận phím khi bộ xử lý chậm; giảm nhịp vẽ lặp và sửa việc toast có thể lưu lại quá lâu.
-- Hiển thị MB/s từ byte thực nhận trên Brick và thời gian còn lại trong Trung tâm tác vụ, giúp theo dõi tốc độ file lớn.
-- Thêm mục Truyền USB với Windows: ở màn hình Truyền file bấm X. Dùng ADB của ROM và script Start_USB_Windows.bat; cần Android Platform Tools trên PC và cáp dữ liệu.
-- Chế độ USB dùng giao diện web qua ADB port forwarding, yêu cầu PIN và xác nhận trên Brick, chỉ chấp nhận kết nối loopback phía Brick; không xuất thẻ đang dùng thành ổ USB.
-- Tăng tốc tra cứu tệp con trong thư mục lớn và giảm ghi lại hồ sơ thư mục không thay đổi. Giữ menu Tạm dừng / Tiếp tục / Hủy, OTA, thông tin tác giả và ảnh QR nguyên bản.
-- Sửa thời điểm lưu thông tin Release OTA trước khi cho tải để gói đã chuẩn bị có thể khôi phục đầy đủ ghi chú sau khi mở lại.
+- Thêm xử lý tệp trùng tên như trên máy tính: Ghi đè / Giữ cả hai / Bỏ qua, kèm Áp dụng cho tất cả trong cùng lượt chép hoặc gửi.
+- Copy và move tự gộp thư mục cùng tên; chỉ thay các tệp được chọn, giữ nguyên những tệp khác và dữ liệu không có trong bản vá.
+- Áp dụng cùng cơ chế cho truyền tệp và thư mục qua Wi-Fi hoặc USB Windows. Khi có tệp trùng, trang gửi chờ lựa chọn trên máy rồi tiếp tục.
+- Ghi đè qua tệp chờ và đổi tên sau khi chép đủ, không xóa hoặc cắt ngắn tệp cũ khi đang truyền. Hủy một tệp chưa hoàn tất sẽ giữ nguyên tệp cũ ở đích.
+- Giữ quyền thực thi của tệp cũ khi thay bản vá để launch.sh và chương trình vẫn mở được. Tệp .sh / ELF mới nhận cũng có quyền chạy phù hợp.
+- Áp dụng cho tất cả chỉ có hiệu lực trong lượt tác vụ, thư mục gửi hoặc nhóm tệp hiện tại; không trở thành thiết lập ghi đè mặc định cho lần sau.
+- Cho phép gộp các thư mục Apps / Tools chứa bản vá cho app khác, đồng thời tiếp tục bảo vệ NXT Retro File đang chạy và các thư mục hệ thống.
+- Giữ các tối ưu truyền file, MB/s và ETA, tạm dừng / tiếp tục / hủy, OTA đầy đủ ghi chú thay đổi, thông tin tác giả và QR donate.
+- Phát hành đủ Brick Pro: Stock, NX Redux, NextUI, muOS, KNULLI; thêm Smart Pro S Stock với giao diện 1280×720 và OTA riêng đúng mẫu máy.
 
 ## Lưu ý
 
-- USB là ADB port forwarding, không phải ổ đĩa USB trong File Explorer. ROM phải có ADB hoạt động và Windows phải nhận đúng thiết bị; xem HUONG_DAN_USB.md trong gói USB Windows.
-- Các gói vẫn dành cho NX Redux, NextUI, Stock, muOS và KNULLI với đúng thư mục từng ROM. Khả năng USB còn phụ thuộc ADB của ROM; app sẽ báo khi chưa phát hiện được.
-- Đã kiểm tra phần mềm/giả lập và luồng chuyển tiếp TCP mô phỏng USB. Chưa có đo Wi-Fi hoặc truyền USB trên Brick Pro thật; không quy đổi số đo loopback thành tốc độ Wi-Fi thực tế.
-- Bản đang dùng 1.1 có thể cập nhật 1.2 trong mục OTA. Giữ máy bật khi cài.
+- Khi chép bản vá, chọn đúng thư mục đích, Ghi đè và bật Áp dụng cho tất cả nếu muốn thay toàn bộ tệp trùng trong lượt đó. Đóng app cần vá và chờ chép hoàn tất rồi mở lại.
+- Những tệp không có trong bản vá được giữ nguyên. Nếu bản vá kèm checksums.sha256 hoặc cấu hình cần thay, hãy chép đủ các tệp đó.
+- Khi di chuyển mà chọn Bỏ qua, tệp bị bỏ qua vẫn ở nguồn. Các tệp đã chép xong được giữ lại khi hủy lượt, giống thao tác chép trên máy tính.
+- Không dùng Ghi đè để thay một thư mục bằng tệp hay ngược lại; hãy chọn Giữ cả hai / Bỏ qua. Gửi thư mục qua mạng gặp đích khác loại sẽ báo rõ để đổi tên hoặc chọn nơi nhận khác.
+- USB Windows vẫn dùng ADB của ROM và Android Platform Tools trên PC. Đã kiểm tra phần mềm/giả lập và loopback; chưa có phép đo tốc độ hoặc thử tất cả ROM trên máy thật.
+- Bản 1.1 / 1.2 có thể kiểm tra OTA lên 1.5 từ GitHub. Giữ nguyên thư mục data khi cài thủ công.

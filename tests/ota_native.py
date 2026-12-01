@@ -6,8 +6,8 @@ from PIL import Image
 import hashlib,json,os,re,subprocess,tempfile,threading
 R=Path(__file__).resolve().parents[1]
 def main():
- notes='BẢN CẬP NHẬT 1.3\n\nTHAY ĐỔI ĐẦU\n'+''.join(f'{i}. Sửa lỗi tiếng Việt, quản lý tệp và cập nhật OTA. Nội dung đầy đủ của mục {i}.\n' for i in range(1,81))+'\nTHAY ĐỔI CUỐI — KHÔNG BỊ CẮT\n'
- ota={'state':'available','current':'1.2','latest':'1.3','rom':'NX Redux','repository':'SpringThong/NXT-Retro-File','published':'2026-11-28T10:30:00Z','notes':notes,'message':'Có bản mới. Đọc thay đổi trước khi cập nhật.','error':'','size':12345678,'done':0,'available':True}
+ notes='BẢN CẬP NHẬT 1.6\n\nTHAY ĐỔI ĐẦU\n'+''.join(f'{i}. Sửa lỗi tiếng Việt, quản lý tệp và cập nhật OTA. Nội dung đầy đủ của mục {i}.\n' for i in range(1,81))+'\nTHAY ĐỔI CUỐI — KHÔNG BỊ CẮT\n'
+ ota={'state':'available','current':'1.2','latest':'1.6','rom':'NX Redux','repository':'SpringThong/NXT-Retro-File','published':'2026-11-28T10:30:00Z','notes':notes,'message':'Có bản mới. Đọc thay đổi trước khi cập nhật.','error':'','size':12345678,'done':0,'available':True}
  class Handler(BaseHTTPRequestHandler):
   def log_message(self,*a):pass
   def do_GET(self):
