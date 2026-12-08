@@ -98,6 +98,9 @@ func TestOTABuiltSmartProSPackage(t *testing.T) {
 		t.Skip("set NXT_TEST_SMARTPROS_PACKAGE to verify the final Smart Pro S ZIP")
 	}
 	testDevice(t, "SmartProS")
+	if os.Getenv("NXT_TEST_SMARTPROS_ROM") == "NXRedux" {
+		t.Setenv("NXT_FILE_ROM", "NX Redux")
+	}
 	r := newRig(t)
 	if err := os.MkdirAll(r.s.otaDir(), 0700); err != nil {
 		t.Fatal(err)

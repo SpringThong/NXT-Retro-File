@@ -2,12 +2,17 @@
 """Independent Stock package: Smart Pro S TG5050, native 1280x720 canvas."""
 from pathlib import Path
 from zipfile import ZipFile, ZipInfo, ZIP_DEFLATED
-import argparse, hashlib, json, re, shutil, subprocess
+import argparse, hashlib, json, os, re, shutil, subprocess
 
 R = Path(__file__).resolve().parents[1]
 VERSION = json.loads((R / 'release.json').read_text())['version']
-ROOT = R / 'build/packages/SmartProSStock'
-APP = ROOT / 'Apps/NXT_Retro_File'
+SLUG = os.getenv('NXT_SMART_ROM', 'Stock')
+assert SLUG in ['Stock', 'NXRedux']
+ROM = 'NX Redux' if SLUG == 'NXRedux' else 'Stock'
+KEY = 'nxredux' if SLUG == 'NXRedux' else 'stock'
+APP_PATH = 'Tools/NXT Retro File.pak' if SLUG == 'NXRedux' else 'Apps/NXT_Retro_File'
+ROOT = R / ('build/packages/SmartProS' + SLUG)
+APP = ROOT / APP_PATH
 
 
 def sha(data):
@@ -42,56 +47,57 @@ def stage(report=None):
     for name in ['sans.ttf', 'sans-bold.ttf', 'symbols.ttf', 'icons.bmp', 'cacert.pem', 'donate-qr.png']:
         shutil.copyfile(R / 'assets' / name, APP / 'assets' / name)
     shutil.copytree(R / 'licenses', APP / 'licenses')
-    (APP / 'rom.conf').write_text("NXT_FILE_ROM='Stock'\nNXT_ROM_KEY='stock'\n")
-    (APP / 'device.conf').write_text("NXT_FILE_DEVICE='smartpros'\n")
+    (APP / 'rom.conf').write_text(f"NXT_FILE_ROM='{ROM}'\nNXT_ROM_KEY='{KEY}'\n")
+    (APP / 'device.conf').write_text("NXT_FILE_DEVICE='smartpros'\nNXT_FILE_PLATFORM='tg5050'\n")
     jsonfile(APP / 'pak.json', {
-        'name': 'NXT Retro File', 'version': VERSION, 'rom': 'Stock',
+        'name': 'NXT Retro File', 'version': VERSION, 'rom': ROM,
         'platform': 'tg5050', 'device': 'TrimUI Smart Pro S',
         'author': 'Nguyễn Xuân Thông', 'launch': 'launch.sh', 'icon': 'icon.png',
         'description': 'File manager and Wi-Fi / USB transfers for TrimUI Smart Pro S',
     })
-    jsonfile(APP / 'config.json', {
-        'label': 'NXT Retro File', 'icon': 'icon.png', 'iconsel': 'icon.png',
-        'icontop': 'icon.png', 'launch': 'launch.sh',
-        'description': 'Quan ly tep - Smart Pro S',
-    })
+    if SLUG == 'Stock':
+        jsonfile(APP / 'config.json', {
+            'label': 'NXT Retro File', 'icon': 'icon.png', 'iconsel': 'icon.png',
+            'icontop': 'icon.png', 'launch': 'launch.sh',
+            'description': 'Quan ly tep - Smart Pro S',
+        })
     jsonfile(APP / 'build-info.json', {
-        'app': 'NXT Retro File', 'version': VERSION, 'rom': 'Stock',
+        'app': 'NXT Retro File', 'version': VERSION, 'rom': ROM,
         'device': 'TrimUI Smart Pro S TG5050', 'device_key': 'smartpros',
         'architecture': 'aarch64', 'physical_canvas': [1280, 720],
-        'app_path': 'Apps/NXT_Retro_File', 'entry_path': 'Apps/NXT_Retro_File/launch.sh',
+        'app_path': APP_PATH, 'entry_path': APP_PATH + '/launch.sh',
         'frontend_sha256': sha((APP / 'nxt-file.elf').read_bytes()),
         'worker_sha256': sha((APP / 'nxt-file-worker').read_bytes()),
         'glibc_max': '2.17', 'worker_static': True, 'actual_handheld_tested': False,
     })
     jsonfile(APP / 'validation.json', {
         'status': 'validated' if report else 'candidate',
-        'device': 'Smart Pro S', 'rom': 'Stock', 'version': VERSION,
+        'device': 'Smart Pro S', 'rom': ROM, 'version': VERSION,
         'reports': report or {}, 'physical_handheld_tested': False,
-        'scope': 'ARM64 software/QEMU checks; physical Stock display/input/audio still require handheld testing.',
+        'scope': 'ARM64 software/QEMU checks; physical firmware display/input/audio still require handheld testing.',
     })
-    notes = f'''NXT Retro File {VERSION} — Smart Pro S / Stock
+    notes = f'''NXT Retro File {VERSION} — Smart Pro S / {ROM}
 
 • Thêm bản riêng cho TrimUI Smart Pro S TG5050, giao diện 1280×720 toàn màn hình.
 • Vẽ chữ, biểu tượng trực tiếp ở độ phân giải đích; giữ đúng tỉ lệ ảnh, video, PDF và mã QR.
 • Khung đọc PDF/EPUB được chỉnh theo màn hình Smart Pro S.
-• OTA chọn gói SmartProS_Stock và từ chối gói Brick Pro dù cùng ROM Stock.
+• OTA chọn gói SmartProS_{SLUG} và từ chối gói Brick Pro dù cùng ROM.
 • Thêm Ghi đè / Giữ cả hai / Bỏ qua và Áp dụng cho tất cả cho copy/move, Wi-Fi/USB.
 • Gộp thư mục bản vá, giữ tệp không có trong bản vá; giữ quyền chạy của launch.sh và chương trình.
 • Giữ các tính năng 1.2: quản lý tệp, Wi-Fi, tạm dừng/tiếp tục/hủy, tốc độ MB/s và thời gian còn lại.
 • USB với Windows sử dụng ADB của ROM và gói USB Windows trên GitHub; cần cáp dữ liệu, ADB hoạt động và Android Platform Tools.
 • Giữ thông tin Nguyễn Xuân Thông, liên hệ và QR donate nguyên bản.
 
-Đã kiểm tra phần mềm/giả lập ARM64; chưa thử trực tiếp trên Smart Pro S chạy Stock.
+Đã kiểm tra phần mềm/giả lập ARM64; chưa thử trực tiếp trên Smart Pro S chạy {ROM}.
 '''
     (APP / 'assets/release-notes.txt').write_text((R / 'RELEASE_NOTES.md').read_text() + '\n' + notes)
-    instructions = f'''NXT Retro File {VERSION} — TrimUI Smart Pro S TG5050 / Stock
+    instructions = f'''NXT Retro File {VERSION} — TrimUI Smart Pro S TG5050 / {ROM}
 
 1. Thoát ứng dụng trước khi cài hoặc cập nhật.
 2. Giải nén toàn bộ ZIP vào GỐC THẺ NHỚ. Không tạo thêm thư mục bọc ngoài.
-3. Đúng đường dẫn: Apps/NXT_Retro_File/launch.sh và Apps/NXT_Retro_File/config.json
-4. Gắn thẻ vào máy, mở Apps → NXT Retro File.
-5. Giữ nguyên Apps/NXT_Retro_File/data khi cập nhật.
+3. Đúng đường dẫn: {APP_PATH}/launch.sh
+4. Gắn thẻ vào máy, mở {'Tools' if SLUG == 'NXRedux' else 'Apps'} → NXT Retro File.
+5. Giữ nguyên {APP_PATH}/data khi cập nhật.
 
 Giao diện riêng 1280×720 cho Smart Pro S, ARM64. Không dùng gói này cho Brick Pro.
 Chép đầy đủ các tệp; checksums.sha256 được kiểm tra khi mở ứng dụng.
@@ -99,10 +105,10 @@ Chép đầy đủ các tệp; checksums.sha256 được kiểm tra khi mở ứ
 Truyền Wi-Fi: chọn mục Truyền file, bật chia sẻ; PC/điện thoại cùng mạng mở địa chỉ trên máy.
 Nhập PIN rồi xác nhận thư mục nhận trên máy. Nhấn A tại tác vụ để tạm dừng, tiếp tục hoặc hủy.
 USB Windows: trong Truyền file bấm X để xem trạng thái/hướng dẫn; cần ROM có ADB hoạt động.
-OTA: Cài đặt → Cập nhật OTA. Bản này chỉ chọn gói SmartProS_Stock của GitHub Release.
+OTA: Cài đặt → Cập nhật OTA. Bản này chỉ chọn gói SmartProS_{SLUG} của GitHub Release.
 
 Nếu mở ứng dụng rồi thoát ra menu, giữ lại data/launch.log và data/startup-report.txt.
-Đã kiểm tra phần mềm/giả lập, chưa thử trực tiếp trên Smart Pro S chạy Stock.
+Đã kiểm tra phần mềm/giả lập, chưa thử trực tiếp trên Smart Pro S chạy {ROM}.
 '''
     (ROOT / 'CAI_DAT.txt').write_text(instructions)
     (APP / 'HUONG_DAN_VI.md').write_text(instructions + '\n' + (R / 'AUTHORS.md').read_text())
@@ -136,7 +142,7 @@ def main():
         print(str(APP))
         return
     args.out.mkdir(parents=True, exist_ok=True)
-    output = args.out / f'NXT_Retro_File_v{VERSION}_SmartProS_Stock.zip'
+    output = args.out / f'NXT_Retro_File_v{VERSION}_SmartProS_{SLUG}.zip'
     with ZipFile(output, 'w', compression=ZIP_DEFLATED, compresslevel=6) as archive:
         for p in sorted(ROOT.rglob('*')):
             if p.is_file():
@@ -147,10 +153,10 @@ def main():
                 archive.writestr(info, p.read_bytes())
     with ZipFile(output) as archive:
         assert archive.testzip() is None
-        for row in archive.read('Apps/NXT_Retro_File/checksums.sha256').decode().splitlines():
+        for row in archive.read(APP_PATH + '/checksums.sha256').decode().splitlines():
             digest, name = row.split('  ', 1)
-            assert sha(archive.read('Apps/NXT_Retro_File/' + name)) == digest
-    (args.out / 'SHA256SUMS_SmartProS').write_text(sha(output.read_bytes()) + '  ' + output.name + '\n')
+            assert sha(archive.read(APP_PATH + '/' + name)) == digest
+    (args.out / ('SHA256SUMS_SmartProS' + ('_NXRedux' if SLUG == 'NXRedux' else ''))).write_text(sha(output.read_bytes()) + '  ' + output.name + '\n')
     print(json.dumps({'path': str(output), 'bytes': output.stat().st_size, 'sha256': sha(output.read_bytes())}))
 
 

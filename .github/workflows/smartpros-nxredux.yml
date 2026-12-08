@@ -1,0 +1,71 @@
+name: Build Smart Pro S NX Redux
+on:
+  push:
+    branches: [main]
+    paths: ['tools/build_smartpros.sh', 'tools/package_smartpros.py', 'tools/ci_smartpros.sh', 'tests/smartpros.py', '.github/workflows/smartpros-nxredux.yml']
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: nxt-file-smartpros-nxredux
+  cancel-in-progress: false
+jobs:
+  stock:
+    runs-on: ubuntu-22.04
+    timeout-minutes: 30
+    env:
+      NXT_SMART_ROM: NXRedux
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Add only a missing Smart Pro S asset to an existing release
+        id: release
+        shell: bash
+        run: |
+          VERSION=$(python3 -c 'import json; print(json.load(open("release.json"))["version"])')
+          ASSET="NXT_Retro_File_v${VERSION}_SmartProS_NXRedux.zip"
+          echo "version=$VERSION" >> "$GITHUB_OUTPUT"
+          if gh release view "v$VERSION" --json assets --jq '.assets[].name' > /tmp/nxt-file-assets.txt; then
+            if grep -Fxq "$ASSET" /tmp/nxt-file-assets.txt; then
+              echo 'build=false' >> "$GITHUB_OUTPUT"
+              echo 'Existing asset is preserved. Increase the version for future changes.'
+            else
+              echo 'build=true' >> "$GITHUB_OUTPUT"
+            fi
+          else
+            echo 'build=false' >> "$GITHUB_OUTPUT"
+            echo 'The regular release workflow builds all device profiles for a new version.'
+          fi
+      - uses: actions/setup-go@v5
+        if: steps.release.outputs.build == 'true'
+        with:
+          go-version: '1.23.12'
+          cache: false
+      - name: Install build and test dependencies
+        if: steps.release.outputs.build == 'true'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y build-essential libsdl2-dev libfreetype6-dev qemu-user python3-pip
+          python3 -m pip install Pillow
+      - name: Build and validate Smart Pro S NX Redux
+        if: steps.release.outputs.build == 'true'
+        run: bash tools/ci_smartpros.sh
+      - name: Upload the verified package without replacing other devices
+        if: steps.release.outputs.build == 'true'
+        shell: bash
+        run: |
+          TAG="v${{ steps.release.outputs.version }}"
+          gh release upload "$TAG" "release/NXT_Retro_File_v${{ steps.release.outputs.version }}_SmartProS_NXRedux.zip" release/SHA256SUMS_SmartProS_NXRedux
+          gh release view "$TAG" --json body --jq .body > /tmp/nxt-file-nxredux-notes.md
+          python3 - <<'PYNOTES'
+          from pathlib import Path
+          import os
+          p=Path('/tmp/nxt-file-nxredux-notes.md')
+          text=p.read_text()
+          if '### Smart Pro S / NX Redux' not in text:
+              text+='\n\n### Smart Pro S / NX Redux\n\n- Gói riêng `SmartProS_NXRedux`, giao diện 1280×720, thư viện tg5050, OTA đúng ROM và mẫu máy.\n- Giải nén vào gốc thẻ: `Tools/NXT Retro File.pak/launch.sh`; mở **Tools → NXT Retro File**. Giữ thư mục data khi cập nhật.\n- Giữ đầy đủ chức năng bản 1.5, gồm gộp thư mục và Ghi đè / Giữ cả hai / Bỏ qua. Đã kiểm tra ARM64/QEMU; chưa thử trên máy thật.\n'
+              text+='\nMã nguồn cho gói NX Redux: https://github.com/'+os.environ['GITHUB_REPOSITORY']+'/tree/'+os.environ['GITHUB_SHA']+'\n'
+              p.write_text(text)
+          PYNOTES
+          gh release edit "$TAG" --notes-file /tmp/nxt-file-nxredux-notes.md

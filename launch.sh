@@ -36,9 +36,11 @@ fi
 [ "$NXT_FILE_ROOT" != / ] || { echo 'Refusing to use the operating-system root as the SD card.'; exit 1; }
 export NXT_FILE_ROOT
 [ -d "$NXT_FILE_ROOT" ] || { echo 'SD card path unavailable.'; exit 1; }
+NXT_PLATFORM="${NXT_FILE_PLATFORM:-${PLATFORM:-tg5040}}"
+case "$NXT_PLATFORM" in tg4040|tg5040|tg5050) ;; *) NXT_PLATFORM=tg5040 ;; esac
 NXT_LIBS="$DIR/lib"
 case "$NXT_ROM_KEY" in
- nxredux|nextui) NXT_LIBS="$NXT_LIBS:${SYSTEM_PATH:-$NXT_FILE_ROOT/.system}/lib:$NXT_FILE_ROOT/.system/lib:$NXT_FILE_ROOT/.system/tg5040/lib" ;;
+ nxredux|nextui) NXT_LIBS="$NXT_LIBS:${SYSTEM_PATH:-$NXT_FILE_ROOT/.system}/lib:$NXT_FILE_ROOT/.system/lib:$NXT_FILE_ROOT/.system/$NXT_PLATFORM/lib" ;;
 esac
 NXT_LIBS="$NXT_LIBS:/usr/trimui/lib:/opt/muos/lib"
 export LD_LIBRARY_PATH="$NXT_LIBS:${LD_LIBRARY_PATH:-}:/usr/lib:/lib"

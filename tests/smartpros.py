@@ -20,11 +20,15 @@ def main():
     sdl = str(Path(args.sdl).resolve())
     frontend = [qemu, '-L', sysroot, '-E', 'LD_LIBRARY_PATH=' + sdl, str(R / 'build/nxt-file-smartpros.elf')]
     worker = [qemu, str(R / 'build/nxt-file-worker-smartpros')]
-    app = R / 'build/packages/SmartProSStock/Apps/NXT_Retro_File'
+    slug=os.getenv('NXT_SMART_ROM','Stock')
+    rom='NX Redux' if slug=='NXRedux' else 'Stock'
+    key='nxredux' if slug=='NXRedux' else 'stock'
+    app_path='Tools/NXT Retro File.pak' if slug=='NXRedux' else 'Apps/NXT_Retro_File'
+    app = R / ('build/packages/SmartProS'+slug) / app_path
     output = R / 'build/smartpros-previews'
     output.mkdir(parents=True, exist_ok=True)
     env = os.environ | {
-        'NXT_FILE_ROM': 'Stock', 'SDL_VIDEODRIVER': 'dummy', 'SDL_AUDIODRIVER': 'dummy',
+        'NXT_FILE_ROM': rom, 'SDL_VIDEODRIVER': 'dummy', 'SDL_AUDIODRIVER': 'dummy',
         'NXT_TEST_WORKER_COMMAND': json.dumps(worker),
         'NXT_TEST_FRONTEND_COMMAND': json.dumps(frontend),
         'NXT_TEST_RESOLUTION': '[1280,720]', 'NXT_TEST_PREVIEWS': 'build/smartpros-previews',
@@ -43,9 +47,9 @@ def main():
         return p.stdout
 
     info = json.loads((app / 'build-info.json').read_text())
-    assert info['device_key'] == 'smartpros' and info['physical_canvas'] == [1280, 720] and info['rom'] == 'Stock'
-    conf = json.loads((app / 'config.json').read_text())
-    assert conf['launch'] == 'launch.sh' and all((app / conf[k]).is_file() for k in ['icon', 'iconsel', 'icontop'])
+    assert info['device_key'] == 'smartpros' and info['physical_canvas'] == [1280, 720] and info['rom'] == rom
+    conf = json.loads((app / ('config.json' if slug=='Stock' else 'pak.json')).read_text())
+    assert conf['launch'] == 'launch.sh' and all((app / conf[k]).is_file() for k in (['icon', 'iconsel', 'icontop'] if slug=='Stock' else ['icon']))
     for row in (app / 'checksums.sha256').read_text().splitlines():
         digest, name = row.split('  ', 1)
         assert hashlib.sha256((app / name).read_bytes()).hexdigest() == digest, name
@@ -56,8 +60,8 @@ def main():
         assert info['version'] in run(command, 'version-' + ('ui' if '--version' in command else 'worker'))
 
     # Production Stock shell, delayed worker, cleanup and OTA recovery ordering.
-    profile = {'key': 'stock', 'rom': 'Stock', 'device': 'smartpros',
-               'app': 'Apps/NXT_Retro_File', 'entry': 'Apps/NXT_Retro_File/launch.sh',
+    profile = {'key': key, 'rom': rom, 'device': 'smartpros',
+               'app': app_path, 'entry': app_path+'/launch.sh',
                'package_root': str(app.parents[1])}
     assert check(profile) and check(profile, preflight=True)
     assert check(profile, ota_mode='apply') and check(profile, ota_mode='recover')
@@ -109,7 +113,7 @@ def main():
         with Image.open(image) as im:
             assert im.size == (1280, 720), image
     report = {
-        'device': 'TrimUI Smart Pro S TG5050', 'rom': 'Stock', 'version': info['version'],
+        'device': 'TrimUI Smart Pro S TG5050', 'rom': rom, 'version': info['version'],
         'ARM64_startup': True, 'native_1280x720': True, 'stock_launcher': True,
         'native_controls_snapshots': len(native), 'PDF_EPUB_RAR': True,
         'WiFi_transfer_SHA256': True, 'transfer_restart_resume': True,

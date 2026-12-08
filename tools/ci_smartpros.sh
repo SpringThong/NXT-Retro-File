@@ -36,7 +36,7 @@ python3 tools/package_smartpros.py --stage
 python3 tests/smartpros.py --qemu "$(command -v qemu-aarch64)" --sysroot "$SDK_ROOT/aarch64-linux-gnu/libc" --sdl "$SDK_CACHE/sdl-dummy/lib" --host-ui build/nxt-file-smartpros-host
 python3 tools/package_smartpros.py --out "$ROOT/release"
 VERSION=$(python3 -c 'import json; print(json.load(open("release.json"))["version"])')
-NXT_TEST_SMARTPROS_PACKAGE="$ROOT/release/NXT_Retro_File_v${VERSION}_SmartProS_Stock.zip" \
+NXT_TEST_SMARTPROS_ROM="${NXT_SMART_ROM:-Stock}" NXT_TEST_SMARTPROS_PACKAGE="$ROOT/release/NXT_Retro_File_v${VERSION}_SmartProS_${NXT_SMART_ROM:-Stock}.zip" \
  "$GO" test -buildvcs=false -run '^TestOTABuiltSmartProSPackage$' -count=1 -v ./worker > build/smartpros-final-ota.log 2>&1
 # Also include the Smart Pro S asset when the regular multi-ROM job publishes a new release.
 python3 - <<'PY'
