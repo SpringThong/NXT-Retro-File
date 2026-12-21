@@ -26,7 +26,7 @@ import (
 	"time"
 )
 
-const version = "1.6"
+const version = "1.7"
 
 //go:embed web.html
 var webPage []byte
@@ -175,7 +175,7 @@ func newServer(root, data string) (*Server, error) {
 func (s *Server) forbiddenRead(p string) bool {
 	p, _ = cleanPath(p)
 	p = strings.ToLower(p)
-	for _, q := range []string{"/.nxtfile", "/.system", "/.userdata", "/.tmp_update", s.appPath} {
+	for _, q := range s.ownFolders() {
 		q = strings.ToLower(q)
 		if q != "" && (p == q || strings.HasPrefix(p, q+"/")) {
 			return true

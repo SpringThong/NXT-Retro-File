@@ -70,11 +70,6 @@ func (s *Server) writableFolder(p string) error {
 	}
 	key := strings.ToLower(p)
 	if key != "/" && s.appPath != "" && strings.HasPrefix(strings.ToLower(s.appPath), key+"/") {
-		for _, reserved := range []string{"/.system", "/.userdata", "/.tmp_update", "/.nxtfile"} {
-			if key == reserved || strings.HasPrefix(key, reserved+"/") {
-				return s.writable(p)
-			}
-		}
 		if s.disk().ReadOnly {
 			return errors.New("Thẻ nhớ đang ở chế độ chỉ đọc")
 		}

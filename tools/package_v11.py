@@ -29,7 +29,7 @@ def stage(final=False):
   for name in ['rom-launchers.json','native-smoke-host.json','arm64-programs.json','ota-native.json','performance-native.json','web-e2e.json','transfer-controls-web.json','usb-web.json','conflicts-native.json','conflicts-web.json']:
    reports[name]=json.loads((R/'build'/name).read_text())
   assert len(reports['rom-launchers.json'])==5 and all(v['cold_start'] and v['preflight'] and v['root_correct'] and v['cleanup'] and v['user_data_preserved'] and v['ota_apply_restart'] and v['ota_recovery_before_integrity'] for v in reports['rom-launchers.json'].values())
-  assert 'wifi_cancel_paused' in reports['native-smoke-host.json'] and 'files_hidden_delete' in reports['native-smoke-host.json']
+  assert 'wifi_cancel_paused' in reports['native-smoke-host.json'] and 'files_system_delete' in reports['native-smoke-host.json']
   assert reports['conflicts-native.json']['native_overwrite_and_apply_all'] and reports['conflicts-native.json']['native_keep_skip_cancel']
   assert reports['conflicts-web.json']['folder_merge_preserves_unmatched_data'] and reports['conflicts-web.json']['overwrite_all_SHA256'] and not reports['conflicts-web.json']['javascript_errors']
   assert reports['ota-native.json']['about_qr_original_bytes'] and reports['ota-native.json']['long_notes_scrolling'] and reports['ota-native.json']['maximum_notes_complete'] and reports['ota-native.json']['usb_windows_screen']

@@ -1,19 +1,18 @@
 {
-  "version": "1.6",
+  "version": "1.7",
   "date": "2026-12-21",
   "changes": [
-    "Thêm hiển thị tệp và thư mục ẩn (tên bắt đầu bằng dấu chấm, ví dụ .DS_Store, ._tên-tệp, .Trashes, .Spotlight-V100) để xem, chép, di chuyển, đổi tên hoặc xóa ngay trên máy.",
-    "Bật hoặc tắt tại Cài đặt → Tệp ẩn, hoặc trong Tệp tin bấm Y, ↑ rồi A. Lựa chọn được nhớ cho lần mở sau; mặc định là đang ẩn.",
-    "Khi đang ẩn, cuối mỗi bảng ghi số mục ẩn trong thư mục, nên thư mục chỉ có mục ẩn không còn bị nhầm là trống.",
-    "Trang truyền Wi-Fi / USB có thêm ô Hiện tệp ẩn, dùng cho cả danh sách tệp và chọn thư mục nhận.",
-    "Khi bật tệp ẩn, các thư mục .system, .userdata, .tmp_update, .nxtfile và chính ứng dụng được ghi Đã khóa: chỉ thấy tên, không mở hoặc xóa được, để tránh làm hỏng ROM.",
-    "Sửa cách đặt tên khi chọn Giữ cả hai với tệp ẩn: .profile thành .profile (2), vẫn là tệp ẩn.",
-    "Giữ các chức năng của 1.5: Ghi đè / Giữ cả hai / Bỏ qua, gộp thư mục, truyền Wi-Fi / USB, tạm dừng / tiếp tục / hủy và OTA."
+    "Mở khóa các thư mục hệ thống .system, .userdata, .tmp_update: khi bật Tệp ẩn có thể mở, chép, di chuyển, đổi tên, tạo thư mục và xóa như thư mục thường.",
+    "Chỉ còn khóa thư mục của chính NXT Retro File: .nxtfile (thùng rác, bản sao lưu, tệp đang nhận) và thư mục app đang chạy.",
+    "Trước khi xóa hoặc di chuyển thư mục hệ thống, máy hiện thêm dòng cảnh báo màu đỏ; trang Wi-Fi / USB hỏi xác nhận kèm cảnh báo.",
+    "Giữ các chức năng của 1.6: bật / tắt Tệp ẩn, đếm số mục đang ẩn, ô Hiện tệp ẩn trên trang Wi-Fi / USB và OTA."
   ],
   "notes": [
-    "Từ bản 1.1, 1.2 hoặc 1.5: vào Cài đặt → Cập nhật OTA, bấm A để kiểm tra, Y để tải, rồi A để cài. Cài đặt và dữ liệu trong thư mục data được giữ nguyên.",
-    "Tắt hiển thị tệp ẩn sẽ bỏ chọn các mục ẩn đang chọn, tránh xóa nhầm mục không còn nhìn thấy.",
-    "Chỉ xóa tệp ẩn khi biết rõ công dụng. Nếu chưa chắc, chọn Đưa vào thùng rác để còn khôi phục được.",
+    "Bật tại Cài đặt → Tệp ẩn, hoặc trong Tệp tin bấm Y, ↑ rồi A.",
+    ".system, .userdata, .tmp_update là nơi ROM lưu tệp khởi động, cài đặt và dữ liệu. Nên chép một bản dự phòng ra máy tính trước khi sửa hoặc xóa.",
+    "Khi chưa chắc, chọn Đưa vào thùng rác và khôi phục ngay trong app nếu cần, trước khi tắt máy.",
+    "Máy có mã PIN truy cập trang Wi-Fi / USB cũng mở được các thư mục này. Tắt chia sẻ khi không dùng.",
+    "Từ bản 1.1, 1.2, 1.5 hoặc 1.6: vào Cài đặt → Cập nhật OTA, bấm A để kiểm tra, Y để tải, rồi A để cài. Dữ liệu trong thư mục data được giữ nguyên.",
     "Có đủ gói Brick Pro (Stock, NX Redux, NextUI, muOS, KNULLI) và Smart Pro S (Stock, NX Redux). Đã kiểm tra bằng phần mềm / giả lập ARM64; chưa thử trên tất cả ROM của máy thật."
   ]
 }

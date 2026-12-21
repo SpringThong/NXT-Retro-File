@@ -31,7 +31,7 @@
 #define PAGE 128
 #define PATHLEN 4096
 #define NAMECAP 768
-#define VERSION "1.6"
+#define VERSION "1.7"
 typedef struct{char name[NAMECAP],path[PATHLEN],kind[20];int64_t size;int64_t modified;int locked;}Entry;
 typedef struct{char path[PATHLEN];Entry es[PAGE];int count,total,offset,cursor,top,loading,hidden;int64_t bytes;}Pane;
 typedef struct{char id[80],name[NAMECAP],detail[PATHLEN],state[32],error[256],dest[PATHLEN];int64_t total,done,started;int upload,directory,skipped;double speed;}Task;
@@ -44,6 +44,7 @@ enum{NONE,UP,DOWN,LEFT,RIGHT,OK,BACK,SELECTFILE,OPTIONS,PREVVIEW,NEXTVIEW,SWITCH
 enum{M_NONE,M_INFO,M_OPTIONS,M_COPY,M_RENAME,M_MKDIR,M_RECEIVE,M_DELETE,M_TRASH,M_SETTINGS,M_EXIT,M_KEYBOARD,M_DEST,M_ZIP,M_FOLDER,M_INSTALL,M_BACKUPS,M_ROLLBACK,M_ARCHIVE_OPTIONS,M_PERMANENT,M_TASK,M_OTA,M_OTA_CONFIRM,M_ABOUT,M_USB,M_CONFLICT};
 typedef struct{int type,cursor;char title[256],body[6000],input[NAMECAP];int backType,mode,fromBasket,destChoice;char receiveID[80];Entry file;}Modal;
 void presentConflict(void);
+int systemPath(const char*path);int operationsSystem(void);
 int queueAction(const char*route,const char*body,const char*success);
 extern Pane panes[2];extern Status status;extern int view,activePane,dark,split,sortOrder,showHidden,running;
 extern Entry selected[128],basket[128];extern int selectedCount,basketCount;extern Modal modal;

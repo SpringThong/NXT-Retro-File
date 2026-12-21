@@ -55,18 +55,29 @@ with tempfile.TemporaryDirectory() as td:
   run('delete_choice','y,down,down,down,down,down,a',screen='files',expected=['modal=7'])
   run('delete_permanent_confirm','y,down,down,down,down,down,a,down,a',screen='files',expected=['modal=19'])
   run('delete_cancel','y,down,down,down,down,down,a,down,a,b',screen='files',expected=['modal=7'])
-  # Hidden entries: off by default, shown on request, removable; system folders stay locked.
+  # Hidden entries: off by default, shown on request, editable; only this app's folders stay locked.
   for d in ['.system/lib','.userdata','.Spotlight-V100/Store','Music/.Trashes/501']:(card/d).mkdir(parents=True)
   for n in ['._cover.png','.DS_Store','.system/lib/core.so','Music/.Trashes/501/old.gba']:(card/n).write_bytes(b'hidden fixture')
   run('files_hidden_count','b',screen='files',expected=['hidden=0'])
   run('files_hidden_shown','b,y,up,a',screen='files',expected=['hidden=1','modal=0'])
   run('files_hidden_menu','b,y,up,a,y,up',screen='files',expected=['hidden=1','modal=2','modal_cursor=11'])
   run('files_hidden_off_again','b,y,up,a,y,up,a',screen='files',expected=['hidden=0'])
-  listed=[e['name'] for e in api('/api/list?path=/&hidden=1')['entries']];locked=listed.index('.system')
+  listed=[e['name'] for e in api('/api/list?path=/&hidden=1')['entries']];locked=listed.index('.nxtfile');system=listed.index('.system')
   run('files_hidden_locked','b,y,up,a,'+'down,'*locked+'a',screen='files',expected=['hidden=1','modal=0'])
   assert json.loads((data/'preferences.json').read_text())['left']=='/','locked folder must not be opened'
   run('files_hidden_locked_delete','b,y,up,a,'+'down,'*locked+'y,down,down,down,down,down,a,down,a,a',screen='files',expected=['view=1','modal=19'])
+  assert (card/'.nxtfile/trash').is_dir()
+  run('files_system_open','b,y,up,a,'+'down,'*system+'a',screen='files',expected=['hidden=1','modal=0'])
+  assert json.loads((data/'preferences.json').read_text())['left']=='/.system'
+  run('files_system_delete_warning','b,y,up,a,'+'down,'*system+'y,down,down,down,down,down,a',screen='files',expected=['modal=7'])
+  run('files_system_permanent_warning','b,y,up,a,'+'down,'*system+'y,down,down,down,down,down,a,down,a',screen='files',expected=['modal=19'])
+  run('files_system_move_warning','b,y,up,a,'+'down,'*system+'y,down,down,down,a',screen='files',expected=['modal=3'])
   assert (card/'.system/lib/core.so').exists()
+  run('files_system_delete','b,y,up,a,'+'down,'*system+'y,down,down,down,down,down,a,down,a,a',screen='files',expected=['view=3','modal=0'])
+  for _ in range(200):
+   if not (card/'.system').exists():break
+   time.sleep(.01)
+  assert not (card/'.system').exists() and (card/'.userdata').exists() and (card/'Music/cover.png').exists()
   run('files_hidden_delete','y,up,a,y,down,down,down,down,down,a,down,a,a',screen='files',expected=['view=3','modal=0'])
   for _ in range(200):
    if not (card/'Music/.Trashes').exists():break

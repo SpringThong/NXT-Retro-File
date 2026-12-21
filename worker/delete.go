@@ -37,7 +37,7 @@ func (s *Server) deleteRoutes(w http.ResponseWriter, r *http.Request) bool {
 		for _, p := range v.Paths {
 			clean, e := cleanPath(p)
 			if e != nil || s.writable(clean) != nil {
-				fail(w, errors.New("Không xóa vị trí hệ thống hoặc được bảo vệ"))
+				fail(w, errors.New("Không xóa thư mục của NXT Retro File đang dùng"))
 				return true
 			}
 			seen := false

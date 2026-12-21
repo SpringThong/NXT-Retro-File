@@ -1,9 +1,10 @@
-# NXT Retro File 1.6 — Hiển thị tệp ẩn
+# NXT Retro File 1.7 — Hiển thị và sửa tệp ẩn
 
 - **Bật/tắt:** Cài đặt → **Tệp ẩn**, hoặc trong Tệp tin bấm **Y → ↑ → A**. Mặc định đang ẩn; lựa chọn được nhớ.
 - Tệp ẩn là các mục có tên bắt đầu bằng dấu chấm, như `.DS_Store`, `._tên-tệp`, `.Trashes`. Khi hiện, tên có màu nhạt hơn và dùng được mọi thao tác: mở, chép, di chuyển, đổi tên, xóa.
 - Khi đang ẩn, dòng cuối bảng ghi số mục ẩn trong thư mục.
-- `.system`, `.userdata`, `.tmp_update`, `.nxtfile` và thư mục NXT Retro File ghi **Đã khóa**: chỉ thấy tên, không mở, sửa hoặc xóa được.
+- `.system`, `.userdata`, `.tmp_update` là thư mục hệ thống của ROM: mở, chép, sửa, xóa được, có cảnh báo trước khi xóa hoặc di chuyển. Nên chép dự phòng trước khi sửa.
+- Chỉ `.nxtfile` và thư mục NXT Retro File ghi **Đã khóa**, vì app đang dùng chúng.
 - Trang Wi-Fi/USB có ô **Hiện tệp ẩn** riêng cho từng trình duyệt.
 
 # Chép bản vá như trên máy tính (từ 1.5)

@@ -106,7 +106,7 @@ def main():
     native = json.loads((R / 'build/smartpros-native.json').read_text())
     ota = json.loads((R / 'build/smartpros-ota-ui.json').read_text())
     transfer = json.loads((R / 'build/smartpros-transfer.json').read_text())
-    assert 'wifi_cancel_paused' in native and 'copy_cancel_paused' in native and 'files_hidden_delete' in native
+    assert 'wifi_cancel_paused' in native and 'copy_cancel_paused' in native and 'files_system_delete' in native
     assert ota['maximum_notes_complete'] and ota['long_notes_scrolling'] and ota['about_qr_original_bytes']
     assert transfer['upload_download_64MiB_sha256'] == 'passed' and transfer['worker_restart_resume'] == 'passed'
     for image in output.glob('*.png'):

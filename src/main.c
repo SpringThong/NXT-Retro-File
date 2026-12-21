@@ -29,7 +29,10 @@ void notify(const char*s){snprintf(toastText,sizeof(toastText),"%.*s",(int)sizeo
 void formatBytes(uint64_t n,char*out,int cap){const char*u="B";double d=n;int precision=0;if(n>=1000000000ULL){d/=1e9;u="GB";precision=2;}else if(n>=1000000){d/=1e6;u="MB";precision=1;}else if(n>=1000){d/=1000.;u="KB";precision=1;}snprintf(out,cap,"%.*f %s",precision,d,u);for(char*p=out;*p;p++)if(*p=='.')*p=',';}
 int utf8Pop(char*s){int n=strlen(s);if(!n)return 0;--n;while(n>0&&((unsigned char)s[n]&0xc0)==0x80)--n;s[n]=0;return n;}
 int hasSelected(const char*p){for(int i=0;i<selectedCount;i++)if(!strcmp(p,selected[i].path))return 1;return 0;}
-static void lockedNotice(void){notify("Thư mục hệ thống được bảo vệ; không mở, sửa hoặc xóa.");}
+static void lockedNotice(void){notify("Thư mục của NXT Retro File đang dùng; không mở hoặc xóa.");}
+/* ROM folders are editable; the delete/move screens only add a warning. */
+int systemPath(const char*path){static const char*const roots[]={"/.system","/.userdata","/.tmp_update"};for(int i=0;i<3;i++){size_t n=strlen(roots[i]);if(!strncasecmp(path,roots[i],n)&&(!path[n]||path[n]=='/'))return 1;}return 0;}
+int operationsSystem(void){for(int i=0;i<operationCount;i++)if(systemPath(operations[i].path))return 1;return 0;}
 static void toggleSelected(void){Pane*p=&panes[activePane];if(!p->count)return;Entry*e=&p->es[p->cursor];if(e->locked){lockedNotice();return;}for(int i=0;i<selectedCount;i++)if(!strcmp(selected[i].path,e->path)){memmove(selected+i,selected+i+1,(selectedCount-i-1)*sizeof(Entry));selectedCount--;return;}if(selectedCount>=128){notify("Giới hạn 128 mục mỗi lượt trong v1.0.");return;}selected[selectedCount++]=*e;}
 static Entry*current(void){Pane*p=&panes[activePane];return p->count?&p->es[p->cursor]:NULL;}
 static void info(const char*title,const char*body){memset(&modal,0,sizeof(modal));modal.type=M_INFO;snprintf(modal.title,sizeof(modal.title),"%s",title);snprintf(modal.body,sizeof(modal.body),"%s",body);}

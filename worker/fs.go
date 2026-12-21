@@ -103,13 +103,18 @@ func (s *Server) openFile(p string, flags int, perm uint32) (*os.File, error) {
 	return f, nil
 }
 func anchored(d *os.File, n string) string { return fmt.Sprintf("/proc/self/fd/%d/%s", d.Fd(), n) }
+
+// ownFolders are the only locked places: this app's private store (trash,
+// backups, staging) and the running app itself. Everything else on the card,
+// including ROM folders such as .system, belongs to the user.
+func (s *Server) ownFolders() []string { return []string{"/.nxtfile", s.appPath} }
 func (s *Server) protected(p string) bool {
 	p, _ = cleanPath(p)
 	p = strings.ToLower(p)
 	if p == "/" {
 		return true
 	}
-	for _, r := range []string{"/.system", "/.userdata", "/.tmp_update", "/.nxtfile", s.appPath} {
+	for _, r := range s.ownFolders() {
 		r = strings.ToLower(r)
 		if r == "" {
 			continue
@@ -122,7 +127,7 @@ func (s *Server) protected(p string) bool {
 }
 func (s *Server) writable(p string) error {
 	if s.protected(p) {
-		return errors.New("Vị trí hệ thống hoặc ứng dụng được bảo vệ")
+		return errors.New("Thư mục của NXT Retro File đang được khóa")
 	}
 	d := s.disk()
 	if d.ReadOnly {
