@@ -21,6 +21,14 @@ type Entry struct {
 	Kind     string `json:"kind"`
 	Size     int64  `json:"size"`
 	Modified int64  `json:"modified"`
+	// Locked entries are listed by name only; reads and writes stay refused.
+	Locked bool `json:"locked,omitempty"`
+}
+type ListOptions struct {
+	Order         string
+	Offset, Limit int
+	Folders       bool // directories only, for destination pickers
+	Hidden        bool // include dot files and dot folders
 }
 type Disk struct {
 	Total     uint64 `json:"total"`
@@ -144,15 +152,13 @@ func kind(n string, dir bool) string {
 	}
 	return "file"
 }
-func (s *Server) list(p, order string, offset, limit int) (map[string]any, error) {
-	return s.listEntries(p, order, offset, limit, false)
-}
-func (s *Server) listEntries(p, order string, offset, limit int, folders bool) (map[string]any, error) {
+func (s *Server) listEntries(p string, o ListOptions) (map[string]any, error) {
+	order, offset, limit := o.Order, o.Offset, o.Limit
 	p, e := cleanPath(p)
 	if e != nil {
 		return nil, e
 	}
-	if strings.HasPrefix(p, "/.nxtfile") {
+	if key := strings.ToLower(p); key == "/.nxtfile" || strings.HasPrefix(key, "/.nxtfile/") {
 		return nil, errors.New("Thư mục riêng được bảo vệ")
 	}
 	d, e := s.openDir(p)
@@ -166,15 +172,18 @@ func (s *Server) listEntries(p, order string, offset, limit int, folders bool) (
 	}
 	es := make([]Entry, 0, len(all))
 	var bytes int64
+	concealed := 0
 	for _, de := range all {
-		if strings.HasPrefix(de.Name(), ".") {
+		if !o.Hidden && strings.HasPrefix(de.Name(), ".") {
+			concealed++
 			continue
 		}
 		info, e := os.Lstat(anchored(d, de.Name()))
 		if e != nil {
 			continue
 		}
-		if folders && (!info.IsDir() || s.forbiddenRead(path.Join(p, de.Name()))) {
+		locked := s.forbiddenRead(path.Join(p, de.Name()))
+		if o.Folders && (!info.IsDir() || locked) {
 			continue
 		}
 		k := kind(de.Name(), info.IsDir())
@@ -188,7 +197,7 @@ func (s *Server) listEntries(p, order string, offset, limit int, folders bool) (
 		if info.IsDir() {
 			size = 0
 		}
-		es = append(es, Entry{de.Name(), path.Join(p, de.Name()), k, size, info.ModTime().Unix()})
+		es = append(es, Entry{de.Name(), path.Join(p, de.Name()), k, size, info.ModTime().Unix(), locked})
 		bytes += size
 	}
 	sort.Slice(es, func(i, j int) bool {
@@ -217,7 +226,7 @@ func (s *Server) listEntries(p, order string, offset, limit int, folders bool) (
 	if end > len(es) {
 		end = len(es)
 	}
-	return map[string]any{"path": p, "entries": es[offset:end], "total": len(es), "offset": offset, "bytes": bytes}, nil
+	return map[string]any{"path": p, "entries": es[offset:end], "total": len(es), "offset": offset, "bytes": bytes, "hidden": concealed}, nil
 }
 func (s *Server) disk() Disk {
 	var st syscall.Statfs_t
@@ -275,6 +284,9 @@ func (s *Server) unique(p, n string) (string, error) {
 	defer d.Close()
 	ext := path.Ext(n)
 	base := strings.TrimSuffix(n, ext)
+	if base == "" { // ".profile" is a whole name, not an extension.
+		base, ext = n, ""
+	}
 	candidate := n
 	for i := 2; i < 10000; i++ {
 		_, e := os.Lstat(anchored(d, candidate))

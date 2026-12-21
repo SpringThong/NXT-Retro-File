@@ -26,7 +26,7 @@ import (
 	"time"
 )
 
-const version = "1.5"
+const version = "1.6"
 
 //go:embed web.html
 var webPage []byte
@@ -377,7 +377,8 @@ func (s *Server) route(w http.ResponseWriter, r *http.Request, native bool) {
 		}
 		offset, _ := strconv.Atoi(r.URL.Query().Get("offset"))
 		limit, _ := strconv.Atoi(r.URL.Query().Get("limit"))
-		v, e := s.listEntries(dir, r.URL.Query().Get("sort"), offset, limit, r.URL.Query().Get("folders") == "1")
+		q := r.URL.Query()
+		v, e := s.listEntries(dir, ListOptions{Order: q.Get("sort"), Offset: offset, Limit: limit, Folders: q.Get("folders") == "1", Hidden: q.Get("hidden") == "1"})
 		if e != nil {
 			fail(w, e)
 			return

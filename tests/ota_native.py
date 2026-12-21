@@ -28,7 +28,7 @@ def main():
     assert result.returncode==0,(name,result.stdout,result.stderr)
     with Image.open(out/(name+'.bmp')) as im:assert im.size==tuple(json.loads(os.getenv('NXT_TEST_RESOLUTION','[1024,768]')));im.save(out/(name+'.png'))
     report[name]=result.stdout.strip();return result.stdout
-   begin='menu,'+','.join(['down']*6)+',a'
+   begin='menu,'+','.join(['down']*7)+',a'
    first=run('ota_release_notes',begin);last=run('ota_release_notes_last',begin+','+','.join(['r1']*40))
    a=re.search(r'ota_note_lines=(\d+) ota_scroll=(\d+)',first);b=re.search(r'ota_note_lines=(\d+) ota_scroll=(\d+)',last)
    assert a and b and int(a[1])>=84 and int(a[2])==0 and int(b[2])==int(b[1])-10,(first,last)
@@ -39,7 +39,7 @@ def main():
    report['maximum_notes_complete']=True
    ota['notes']=notes
    ota['state']='ready';run('ota_install_confirm',begin+',a')
-   info='menu,'+','.join(['down']*7)+',a'
+   info='menu,'+','.join(['down']*8)+',a'
    assert 'modal=23' in run('about_author',info)
    run('about_donate',info+',r1');run('about_donate_zoom',info+',r1,x')
    expected=(R/'packaging/donate-qr.sha256').read_text().strip();got=hashlib.sha256((R/'assets/donate-qr.png').read_bytes()).hexdigest();assert expected==got

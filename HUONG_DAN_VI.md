@@ -1,4 +1,12 @@
-# NXT Retro File 1.5 — Chép bản vá như trên máy tính
+# NXT Retro File 1.6 — Hiển thị tệp ẩn
+
+- **Bật/tắt:** Cài đặt → **Tệp ẩn**, hoặc trong Tệp tin bấm **Y → ↑ → A**. Mặc định đang ẩn; lựa chọn được nhớ.
+- Tệp ẩn là các mục có tên bắt đầu bằng dấu chấm, như `.DS_Store`, `._tên-tệp`, `.Trashes`. Khi hiện, tên có màu nhạt hơn và dùng được mọi thao tác: mở, chép, di chuyển, đổi tên, xóa.
+- Khi đang ẩn, dòng cuối bảng ghi số mục ẩn trong thư mục.
+- `.system`, `.userdata`, `.tmp_update`, `.nxtfile` và thư mục NXT Retro File ghi **Đã khóa**: chỉ thấy tên, không mở, sửa hoặc xóa được.
+- Trang Wi-Fi/USB có ô **Hiện tệp ẩn** riêng cho từng trình duyệt.
+
+# Chép bản vá như trên máy tính (từ 1.5)
 
 1. Đóng app cần vá, mở NXT Retro File.
 2. Copy/move thư mục bản vá vào đúng thư mục cha đang chứa app, hoặc gửi thư mục qua Wi-Fi/USB.

@@ -1,23 +1,19 @@
 {
-  "version": "1.5",
-  "date": "2026-12-01",
+  "version": "1.6",
+  "date": "2026-12-21",
   "changes": [
-    "Thêm xử lý tệp trùng tên như trên máy tính: Ghi đè / Giữ cả hai / Bỏ qua, kèm Áp dụng cho tất cả trong cùng lượt chép hoặc gửi.",
-    "Copy và move tự gộp thư mục cùng tên; chỉ thay các tệp được chọn, giữ nguyên những tệp khác và dữ liệu không có trong bản vá.",
-    "Áp dụng cùng cơ chế cho truyền tệp và thư mục qua Wi-Fi hoặc USB Windows. Khi có tệp trùng, trang gửi chờ lựa chọn trên máy rồi tiếp tục.",
-    "Ghi đè qua tệp chờ và đổi tên sau khi chép đủ, không xóa hoặc cắt ngắn tệp cũ khi đang truyền. Hủy một tệp chưa hoàn tất sẽ giữ nguyên tệp cũ ở đích.",
-    "Giữ quyền thực thi của tệp cũ khi thay bản vá để launch.sh và chương trình vẫn mở được. Tệp .sh / ELF mới nhận cũng có quyền chạy phù hợp.",
-    "Áp dụng cho tất cả chỉ có hiệu lực trong lượt tác vụ, thư mục gửi hoặc nhóm tệp hiện tại; không trở thành thiết lập ghi đè mặc định cho lần sau.",
-    "Cho phép gộp các thư mục Apps / Tools chứa bản vá cho app khác, đồng thời tiếp tục bảo vệ NXT Retro File đang chạy và các thư mục hệ thống.",
-    "Giữ các tối ưu truyền file, MB/s và ETA, tạm dừng / tiếp tục / hủy, OTA đầy đủ ghi chú thay đổi, thông tin tác giả và QR donate.",
-    "Phát hành đủ Brick Pro: Stock, NX Redux, NextUI, muOS, KNULLI; thêm Smart Pro S Stock với giao diện 1280×720 và OTA riêng đúng mẫu máy."
+    "Thêm hiển thị tệp và thư mục ẩn (tên bắt đầu bằng dấu chấm, ví dụ .DS_Store, ._tên-tệp, .Trashes, .Spotlight-V100) để xem, chép, di chuyển, đổi tên hoặc xóa ngay trên máy.",
+    "Bật hoặc tắt tại Cài đặt → Tệp ẩn, hoặc trong Tệp tin bấm Y, ↑ rồi A. Lựa chọn được nhớ cho lần mở sau; mặc định là đang ẩn.",
+    "Khi đang ẩn, cuối mỗi bảng ghi số mục ẩn trong thư mục, nên thư mục chỉ có mục ẩn không còn bị nhầm là trống.",
+    "Trang truyền Wi-Fi / USB có thêm ô Hiện tệp ẩn, dùng cho cả danh sách tệp và chọn thư mục nhận.",
+    "Khi bật tệp ẩn, các thư mục .system, .userdata, .tmp_update, .nxtfile và chính ứng dụng được ghi Đã khóa: chỉ thấy tên, không mở hoặc xóa được, để tránh làm hỏng ROM.",
+    "Sửa cách đặt tên khi chọn Giữ cả hai với tệp ẩn: .profile thành .profile (2), vẫn là tệp ẩn.",
+    "Giữ các chức năng của 1.5: Ghi đè / Giữ cả hai / Bỏ qua, gộp thư mục, truyền Wi-Fi / USB, tạm dừng / tiếp tục / hủy và OTA."
   ],
   "notes": [
-    "Khi chép bản vá, chọn đúng thư mục đích, Ghi đè và bật Áp dụng cho tất cả nếu muốn thay toàn bộ tệp trùng trong lượt đó. Đóng app cần vá và chờ chép hoàn tất rồi mở lại.",
-    "Những tệp không có trong bản vá được giữ nguyên. Nếu bản vá kèm checksums.sha256 hoặc cấu hình cần thay, hãy chép đủ các tệp đó.",
-    "Khi di chuyển mà chọn Bỏ qua, tệp bị bỏ qua vẫn ở nguồn. Các tệp đã chép xong được giữ lại khi hủy lượt, giống thao tác chép trên máy tính.",
-    "Không dùng Ghi đè để thay một thư mục bằng tệp hay ngược lại; hãy chọn Giữ cả hai / Bỏ qua. Gửi thư mục qua mạng gặp đích khác loại sẽ báo rõ để đổi tên hoặc chọn nơi nhận khác.",
-    "USB Windows vẫn dùng ADB của ROM và Android Platform Tools trên PC. Đã kiểm tra phần mềm/giả lập và loopback; chưa có phép đo tốc độ hoặc thử tất cả ROM trên máy thật.",
-    "Bản 1.1 / 1.2 có thể kiểm tra OTA lên 1.5 từ GitHub. Giữ nguyên thư mục data khi cài thủ công."
+    "Từ bản 1.1, 1.2 hoặc 1.5: vào Cài đặt → Cập nhật OTA, bấm A để kiểm tra, Y để tải, rồi A để cài. Cài đặt và dữ liệu trong thư mục data được giữ nguyên.",
+    "Tắt hiển thị tệp ẩn sẽ bỏ chọn các mục ẩn đang chọn, tránh xóa nhầm mục không còn nhìn thấy.",
+    "Chỉ xóa tệp ẩn khi biết rõ công dụng. Nếu chưa chắc, chọn Đưa vào thùng rác để còn khôi phục được.",
+    "Có đủ gói Brick Pro (Stock, NX Redux, NextUI, muOS, KNULLI) và Smart Pro S (Stock, NX Redux). Đã kiểm tra bằng phần mềm / giả lập ARM64; chưa thử trên tất cả ROM của máy thật."
   ]
 }
