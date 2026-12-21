@@ -582,6 +582,15 @@ func localIPs() []string {
 	}
 	return ips
 }
+// writeReady publishes the ready file with its content in one step: whoever
+// waits for the file to appear must never read it while it is still empty.
+func writeReady(name, content string) error {
+	temp := name + ".tmp"
+	if e := os.WriteFile(temp, []byte(content), 0600); e != nil {
+		return e
+	}
+	return os.Rename(temp, name)
+}
 func main() {
 	root := flag.String("root", "/mnt/SDCARD", "SD card root")
 	data := flag.String("data", "data", "persistent app data")
@@ -644,7 +653,7 @@ func main() {
 	go ls.Serve(local)
 	go hs.Serve(lan)
 	content := fmt.Sprintf("%d\n%s\n%d\n", s.localPort, s.token, s.lanPort)
-	if e = os.WriteFile(*ready, []byte(content), 0600); e != nil {
+	if e = writeReady(*ready, content); e != nil {
 		log.Fatal(e)
 	}
 	log.Printf("NXT Retro File %s ready (LAN initially disabled)", version)
