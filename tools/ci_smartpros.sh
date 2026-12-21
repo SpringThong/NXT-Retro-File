@@ -2,6 +2,7 @@
 set -euo pipefail
 ROOT=$(cd -- "$(dirname -- "$0")/.." && pwd)
 cd "$ROOT"
+. tools/ci_report.sh
 python3 tools/release_version.py --repository "${GITHUB_REPOSITORY:-SpringThong/NXT-Retro-File}"
 SDK_CACHE="${RUNNER_TEMP:-$ROOT/build}/nxt-file-sdk"
 mkdir -p "$SDK_CACHE"
