@@ -1,11 +1,11 @@
 #!/bin/sh
-# NXT Retro File 1.7 — TrimUI, per-device and per-ROM package.
+# NXT Retro File 1.8 — TrimUI, per-device and per-ROM package.
 set -u
 DIR="$(CDPATH= cd -- "$(dirname -- "$0")" && pwd)" || exit 1
 cd "$DIR" || exit 1
 [ ! -r "$DIR/rom.conf" ] || . "$DIR/rom.conf"
 [ ! -r "$DIR/device.conf" ] || . "$DIR/device.conf"
-NXT_FILE_VERSION="1.7"
+NXT_FILE_VERSION="1.8"
 NXT_FILE_ROM="${NXT_FILE_ROM:-NX Redux}"
 NXT_ROM_KEY="${NXT_ROM_KEY:-nxredux}"
 export NXT_FILE_ROM

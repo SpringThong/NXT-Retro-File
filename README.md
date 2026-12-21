@@ -1,6 +1,10 @@
-# NXT Retro File 1.7 — TrimUI Brick Pro / Smart Pro S
+# NXT Retro File 1.8 — TrimUI Brick Pro / Smart Pro S
 
-**Smart Pro S TG5050 / Stock:** use `NXT_Retro_File_v1.7_SmartProS_Stock.zip`, extract to the card root and open **Apps → NXT Retro File** (`Apps/NXT_Retro_File/launch.sh`). The separately compiled frontend uses a native 1280×720 canvas, sharp target-size text/icons and aspect-correct images, QR, video and document previews. The worker selects `SmartProS_Stock` OTA assets and validates device metadata and update journals. Brick Pro assets keep their existing names and layout. See [Smart Pro S notes](docs/SMART_PRO_S_STOCK.md).
+**Smart Pro S TG5050 / Stock:** use `NXT_Retro_File_v1.8_SmartProS_Stock.zip`, extract to the card root and open **Apps → NXT Retro File** (`Apps/NXT_Retro_File/launch.sh`). The separately compiled frontend uses a native 1280×720 canvas, sharp target-size text/icons and aspect-correct images, QR, video and document previews. The worker selects `SmartProS_Stock` OTA assets and validates device metadata and update journals. Brick Pro assets keep their existing names and layout. See [Smart Pro S notes](docs/SMART_PRO_S_STOCK.md).
+
+## Version 1.8: hidden files on the Wi-Fi/USB page
+
+The page now opens with the handheld's **Tệp ẩn** setting (served as `show_hidden` in `/api/state`), so hidden files and folders appear in the browser on PC, Android and iOS without a separate switch. The file list and the destination picker both have a **Hiện tệp ẩn** switch that overrides it for that page only. The worker also publishes its ready file atomically.
 
 ## Version 1.7: editable system folders
 
@@ -125,4 +129,4 @@ Font pixel sizes are reused, measured widths/truncations are cached, text surfac
 
 ## Smart Pro S NX Redux
 
-Use `NXT_Retro_File_v1.7_SmartProS_NXRedux.zip`, extract at the SD card root, then open Tools → NXT Retro File. Entry: `Tools/NXT Retro File.pak/launch.sh`. The package uses the native 1280×720 Smart Pro S frontend, `tg5050` library paths and NX Redux metadata. OTA selects `SmartProS_NXRedux` assets and validates both ROM and device. Preserve the pak data folder when updating. Build/test with `NXT_SMART_ROM=NXRedux bash tools/ci_smartpros.sh`. Software/QEMU checks do not establish physical NX Redux compatibility.
+Use `NXT_Retro_File_v1.8_SmartProS_NXRedux.zip`, extract at the SD card root, then open Tools → NXT Retro File. Entry: `Tools/NXT Retro File.pak/launch.sh`. The package uses the native 1280×720 Smart Pro S frontend, `tg5050` library paths and NX Redux metadata. OTA selects `SmartProS_NXRedux` assets and validates both ROM and device. Preserve the pak data folder when updating. Build/test with `NXT_SMART_ROM=NXRedux bash tools/ci_smartpros.sh`. Software/QEMU checks do not establish physical NX Redux compatibility.

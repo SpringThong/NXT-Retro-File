@@ -31,7 +31,7 @@
 #define PAGE 128
 #define PATHLEN 4096
 #define NAMECAP 768
-#define VERSION "1.7"
+#define VERSION "1.8"
 typedef struct{char name[NAMECAP],path[PATHLEN],kind[20];int64_t size;int64_t modified;int locked;}Entry;
 typedef struct{char path[PATHLEN];Entry es[PAGE];int count,total,offset,cursor,top,loading,hidden;int64_t bytes;}Pane;
 typedef struct{char id[80],name[NAMECAP],detail[PATHLEN],state[32],error[256],dest[PATHLEN];int64_t total,done,started;int upload,directory,skipped;double speed;}Task;

@@ -131,6 +131,29 @@ func TestHiddenEntriesDeleteRenameCopyAndTrash(t *testing.T) {
 	}
 }
 
+// The Wi-Fi/USB page opens with the handheld's Tệp ẩn setting.
+func TestPageFollowsDeviceHiddenSetting(t *testing.T) {
+	r := hiddenCard(t)
+	r.login(t)
+	prefs := filepath.Join(r.s.data, "preferences.json")
+	for _, c := range []struct {
+		prefs string
+		want  bool
+	}{{"", false}, {`{"dark":true,"hidden":true,"left":"/Music"}`, true}, {`{"hidden":false}`, false}, {`{"hidden":tr`, false}} {
+		os.Remove(prefs)
+		if c.prefs != "" {
+			os.WriteFile(prefs, []byte(c.prefs), 0600)
+		}
+		code, b := r.req(t, false, "GET", "/api/state", nil, "")
+		var v struct {
+			ShowHidden *bool `json:"show_hidden"`
+		}
+		if code != 200 || json.Unmarshal(b, &v) != nil || v.ShowHidden == nil || *v.ShowHidden != c.want {
+			t.Fatal(c.prefs, code, string(b))
+		}
+	}
+}
+
 // ROM folders are the user's: every operation must work, on the device and over the page.
 func TestSystemFoldersAreFullyEditable(t *testing.T) {
 	r := hiddenCard(t)

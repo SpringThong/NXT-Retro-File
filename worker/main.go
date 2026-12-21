@@ -26,7 +26,7 @@ import (
 	"time"
 )
 
-const version = "1.7"
+const version = "1.8"
 
 //go:embed web.html
 var webPage []byte
@@ -554,10 +554,23 @@ func (s *Server) state(w http.ResponseWriter) {
 	s.mu.Unlock()
 	reply(w, out)
 }
+
+// deviceShowsHidden reports the handheld's "Tệp ẩn" setting, so the Wi-Fi/USB
+// page opens with the same view. The page may still change it for itself.
+func (s *Server) deviceShowsHidden() bool {
+	b, e := os.ReadFile(filepath.Join(s.data, "preferences.json"))
+	if e != nil || len(b) > 64<<10 {
+		return false
+	}
+	var p struct {
+		Hidden bool `json:"hidden"`
+	}
+	return json.Unmarshal(b, &p) == nil && p.Hidden
+}
 func (s *Server) publicState(w http.ResponseWriter) {
 	disk := s.disk()
 	s.mu.Lock()
-	out := map[string]any{"version": version, "disk": disk, "tasks": s.visibleTasksLocked(), "share": s.enabled, "usb_only": s.usbOnly, "max_chunk": 32 * 1024 * 1024}
+	out := map[string]any{"version": version, "disk": disk, "tasks": s.visibleTasksLocked(), "share": s.enabled, "usb_only": s.usbOnly, "max_chunk": 32 * 1024 * 1024, "show_hidden": s.deviceShowsHidden()}
 	s.mu.Unlock()
 	reply(w, out)
 }
@@ -582,6 +595,7 @@ func localIPs() []string {
 	}
 	return ips
 }
+
 // writeReady publishes the ready file with its content in one step: whoever
 // waits for the file to appear must never read it while it is still empty.
 func writeReady(name, content string) error {
