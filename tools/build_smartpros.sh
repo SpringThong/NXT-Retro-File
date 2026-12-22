@@ -8,7 +8,7 @@ GO=${GO:-go}
 mkdir -p "$ROOT/build"
 "$SDK_ROOT/bin/aarch64-linux-gnu-gcc" -O2 -std=gnu11 -mcpu=cortex-a53 -DNXT_SMART_PRO_S \
  -I"$SDK_USR/usr/include/SDL2" -I"$SDK_USR/usr/include/freetype2" \
- "$ROOT/src/main.c" "$ROOT/src/client.c" "$ROOT/src/ui.c" "$ROOT/src/qrcodegen.c" "$ROOT/src/features.c" "$ROOT/src/book.c" \
+ "$ROOT/src/main.c" "$ROOT/src/client.c" "$ROOT/src/ui.c" "$ROOT/src/qrcodegen.c" "$ROOT/src/features.c" "$ROOT/src/book.c" "$ROOT/src/level.c" \
  "$ROOT/vendor/text/libfreetype.a" "$SDK_USR/usr/lib/libSDL2.so" \
  -lm -ldl -Wl,--as-needed -Wl,--allow-shlib-undefined -o "$ROOT/build/nxt-file-smartpros.elf"
 "$SDK_ROOT/bin/aarch64-linux-gnu-strip" --strip-unneeded "$ROOT/build/nxt-file-smartpros.elf"

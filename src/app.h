@@ -31,7 +31,7 @@
 #define PAGE 128
 #define PATHLEN 4096
 #define NAMECAP 768
-#define VERSION "1.8"
+#define VERSION "1.9"
 typedef struct{char name[NAMECAP],path[PATHLEN],kind[20];int64_t size;int64_t modified;int locked;}Entry;
 typedef struct{char path[PATHLEN];Entry es[PAGE];int count,total,offset,cursor,top,loading,hidden;int64_t bytes;}Pane;
 typedef struct{char id[80],name[NAMECAP],detail[PATHLEN],state[32],error[256],dest[PATHLEN];int64_t total,done,started;int upload,directory,skipped;double speed;}Task;
@@ -53,8 +53,9 @@ extern SDL_Surface*canvas;
 extern int navFocus,navIndex,fontLarge,settingsCursor;
 extern Pane folderPane;extern int pickerTyping;
 void pickFolder(const char*initial);void pickerResume(void);void pickerCancel(void);int featuresAction(int a);void installPreview(const Entry*e);void showBackups(void);
-void chooseExtract(const Entry*e);void openPreview(const Entry*e);void closePreview(void);int previewActive(void);int previewAnimated(void);void drawPreview(void);
+void chooseExtract(const Entry*e);void openPreview(const Entry*e);void closePreview(void);int previewActive(void);int previewAnimated(void);int previewFrameDue(void);void drawPreview(void);
 int bookOpen(const char*,const char*,int);void bookClose(void);void bookShutdown(void);int bookPump(void);void bookAction(int);void bookDraw(void);int bookBusy(void);int bookPages(void);int bookPage(void);const char*bookError(void);
+int levelGet(void);int levelStep(int direction);void levelPump(void);void levelStop(void);
 int otaNotesCount(void);int activeTasks(void);int fileRows(void);int loadListing(Pane*p,int folders);
 typedef struct{char name[NAMECAP],version[128],previous[128],path[PATHLEN];int files,existing,hashes;int64_t bytes;}InstallTarget;
 typedef struct{char id[80];InstallTarget targets[8];int count,needsConfirm,confirmed;int64_t required;}InstallView;

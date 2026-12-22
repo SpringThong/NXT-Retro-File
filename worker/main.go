@@ -26,7 +26,7 @@ import (
 	"time"
 )
 
-const version = "1.8"
+const version = "1.9"
 
 //go:embed web.html
 var webPage []byte

@@ -1,6 +1,12 @@
-# NXT Retro File 1.8 — TrimUI Brick Pro / Smart Pro S
+# NXT Retro File 1.9 — TrimUI Brick Pro / Smart Pro S
 
-**Smart Pro S TG5050 / Stock:** use `NXT_Retro_File_v1.8_SmartProS_Stock.zip`, extract to the card root and open **Apps → NXT Retro File** (`Apps/NXT_Retro_File/launch.sh`). The separately compiled frontend uses a native 1280×720 canvas, sharp target-size text/icons and aspect-correct images, QR, video and document previews. The worker selects `SmartProS_Stock` OTA assets and validates device metadata and update journals. Brick Pro assets keep their existing names and layout. See [Smart Pro S notes](docs/SMART_PRO_S_STOCK.md).
+**Smart Pro S TG5050 / Stock:** use `NXT_Retro_File_v1.9_SmartProS_Stock.zip`, extract to the card root and open **Apps → NXT Retro File** (`Apps/NXT_Retro_File/launch.sh`). The separately compiled frontend uses a native 1280×720 canvas, sharp target-size text/icons and aspect-correct images, QR, video and document previews. The worker selects `SmartProS_Stock` OTA assets and validates device metadata and update journals. Brick Pro assets keep their existing names and layout. See [Smart Pro S notes](docs/SMART_PRO_S_STOCK.md).
+
+## Version 1.9: the device's own volume and a punctual clock
+
+On the stock ROMs the music/video preview plays at full scale and has no level of its own. `src/level.c` reads the firmware's level (0–20, System V key `0x4E4F4D4B`, attached read-only), and ↑↓ ask for a change through `/tmp/system/set_volume` and show the ROM's volume message, the same way NXT Retro Launcher does. The side volume keys stay with the firmware. ROMs without that table keep the preview volume of 1.8.
+
+The clock follows the wall clock instead of a 30-second timer, and the music screen is drawn again only when something on it changes. `tests/levels_native.py` drives the real main loop with timed keys, a chosen clock and a fixture for the hardware service.
 
 ## Version 1.8: hidden files on the Wi-Fi/USB page
 
@@ -129,4 +135,4 @@ Font pixel sizes are reused, measured widths/truncations are cached, text surfac
 
 ## Smart Pro S NX Redux
 
-Use `NXT_Retro_File_v1.8_SmartProS_NXRedux.zip`, extract at the SD card root, then open Tools → NXT Retro File. Entry: `Tools/NXT Retro File.pak/launch.sh`. The package uses the native 1280×720 Smart Pro S frontend, `tg5050` library paths and NX Redux metadata. OTA selects `SmartProS_NXRedux` assets and validates both ROM and device. Preserve the pak data folder when updating. Build/test with `NXT_SMART_ROM=NXRedux bash tools/ci_smartpros.sh`. Software/QEMU checks do not establish physical NX Redux compatibility.
+Use `NXT_Retro_File_v1.9_SmartProS_NXRedux.zip`, extract at the SD card root, then open Tools → NXT Retro File. Entry: `Tools/NXT Retro File.pak/launch.sh`. The package uses the native 1280×720 Smart Pro S frontend, `tg5050` library paths and NX Redux metadata. OTA selects `SmartProS_NXRedux` assets and validates both ROM and device. Preserve the pak data folder when updating. Build/test with `NXT_SMART_ROM=NXRedux bash tools/ci_smartpros.sh`. Software/QEMU checks do not establish physical NX Redux compatibility.

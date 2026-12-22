@@ -1,4 +1,10 @@
-# NXT Retro File 1.8 — Hiển thị và sửa tệp ẩn
+# NXT Retro File 1.9 — Âm lượng theo máy
+
+- **ROM Stock:** xem nhạc hoặc phim trong File dùng đúng mức âm lượng của máy. ↑↓ chỉnh âm lượng máy theo 20 nấc, giống phím âm lượng bên hông, và mức đó được giữ sau khi đóng File.
+- **ROM khác:** ↑↓ vẫn chỉnh âm lượng riêng của phần xem trước như bản cũ.
+- Đồng hồ lấy giờ của máy và đổi đúng lúc sang phút.
+
+# Hiển thị và sửa tệp ẩn (từ 1.6)
 
 - **Bật/tắt:** Cài đặt → **Tệp ẩn**, hoặc trong Tệp tin bấm **Y → ↑ → A**. Mặc định đang ẩn; lựa chọn được nhớ.
 - Tệp ẩn là các mục có tên bắt đầu bằng dấu chấm, như `.DS_Store`, `._tên-tệp`, `.Trashes`. Khi hiện, tên có màu nhạt hơn và dùng được mọi thao tác: mở, chép, di chuyển, đổi tên, xóa.
@@ -176,7 +182,7 @@ Truyền dùng bộ đệm nhỏ, khối tối đa 8 MiB. SHA-256 tùy chọn th
 
 - Ảnh PNG/JPEG/BMP/GIF khung đầu: A mở, X đổi vừa màn hình/2×/4×, D-pad di chuyển, B đóng. Tối đa 12 megapixel / 32 MB mỗi ảnh.
 - Văn bản TXT/MD/JSON/INI/CFG/CONF/LOG/XML/CSV/SH/YAML: cuộn, trái/phải lật đoạn. Chỉ xem, không thực thi; tối đa 256 KiB đầu, có ghi chú nếu giới hạn.
-- Nhạc MP3/FLAC/WAV/AAC/M4A/Ogg/Opus và video MP4/MKV/AVI/WebM/TS theo codec hỗ trợ: A phát/dừng, trái/phải tua 10 giây, lên/xuống âm lượng, B đóng. Chưa có playlist/phát nền. Bộ phát nhanh dùng FFmpeg phần mềm; không cam kết 60 fps, video nặng và video không có âm thanh chưa hỗ trợ.
+- Nhạc MP3/FLAC/WAV/AAC/M4A/Ogg/Opus và video MP4/MKV/AVI/WebM/TS theo codec hỗ trợ: A phát/dừng, trái/phải tua 10 giây, lên/xuống âm lượng (ROM Stock: âm lượng của máy), B đóng. Chưa có playlist/phát nền. Bộ phát nhanh dùng FFmpeg phần mềm; không cam kết 60 fps, video nặng và video không có âm thanh chưa hỗ trợ.
 - ROM game và định dạng chưa có trình xem chỉ hiện thông tin. Chưa tự gọi app khác.
 
 ## Cài ZIP ứng dụng và khôi phục

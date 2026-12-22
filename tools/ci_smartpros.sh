@@ -21,7 +21,7 @@ GO="${GO:-go}"; export GO
 sh tools/build_smartpros.sh
 "$GO" test -buildvcs=false -race ./worker > build/smartpros-tests-race.log 2>&1
 cc -O2 -std=gnu11 -DNXT_SMART_PRO_S -I"$SDK_USR/usr/include/SDL2" -I"$SDK_USR/usr/include/freetype2" \
- src/main.c src/client.c src/ui.c src/qrcodegen.c src/features.c src/book.c \
+ src/main.c src/client.c src/ui.c src/qrcodegen.c src/features.c src/book.c src/level.c \
  $(pkg-config --libs sdl2 freetype2) -lm -ldl -pthread -o build/nxt-file-smartpros-host
 if [ ! -f "$SDK_CACHE/sdl-dummy/lib/libSDL2.so" ]; then
  tar -xf "$SDK_CACHE/SDL2-2.26.1.tar.gz" -C "$SDK_CACHE"
@@ -35,6 +35,20 @@ if [ ! -f "$SDK_CACHE/sdl-dummy/lib/libSDL2.so" ]; then
 fi
 python3 tools/package_smartpros.py --stage
 python3 tests/smartpros.py --qemu "$(command -v qemu-aarch64)" --sysroot "$SDK_ROOT/aarch64-linux-gnu/libc" --sdl "$SDK_CACHE/sdl-dummy/lib" --host-ui build/nxt-file-smartpros-host
+[ -x build/nxt-file-worker-host ] || "$GO" build -buildvcs=false -o build/nxt-file-worker-host ./worker
+if [ ! -f "$SDK_CACHE/sdl-loop/lib/libSDL2.so" ]; then
+ [ -d "$SDK_CACHE/SDL2-2.26.1" ] || tar -xf "$SDK_CACHE/SDL2-2.26.1.tar.gz" -C "$SDK_CACHE"
+ mkdir -p "$SDK_CACHE/sdl-loop-build"
+ (
+  cd "$SDK_CACHE/sdl-loop-build"
+  CC="$SDK_ROOT/bin/aarch64-linux-gnu-gcc" ../SDL2-2.26.1/configure --host=aarch64-linux-gnu --prefix="$SDK_CACHE/sdl-loop" --disable-static --disable-haptic --disable-sensor --disable-power --disable-x11 --disable-wayland --disable-video-kmsdrm --disable-video-opengl --disable-video-opengles --disable-video-vulkan --disable-alsa --disable-pulseaudio --disable-jack --disable-sndio --disable-libudev --disable-dbus --disable-ibus
+  make -j2
+  make install
+ )
+fi
+sh tests/build_level_tools.sh
+python3 tests/levels_native.py --ui build/nxt-file-smartpros-host --report build/levels-smartpros.json
+python3 tests/levels_native.py --qemu "$(command -v qemu-aarch64)" --sysroot "$SDK_ROOT/aarch64-linux-gnu/libc" --sdl "$SDK_CACHE/sdl-loop/lib" --ui build/nxt-file-smartpros.elf --report build/levels-smartpros-arm64.json
 python3 tools/package_smartpros.py --out "$ROOT/release"
 VERSION=$(python3 -c 'import json; print(json.load(open("release.json"))["version"])')
 NXT_TEST_SMARTPROS_ROM="${NXT_SMART_ROM:-Stock}" NXT_TEST_SMARTPROS_PACKAGE="$ROOT/release/NXT_Retro_File_v${VERSION}_SmartProS_${NXT_SMART_ROM:-Stock}.zip" \

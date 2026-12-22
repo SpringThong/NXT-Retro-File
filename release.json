@@ -1,18 +1,17 @@
 {
-  "version": "1.8",
-  "date": "2026-12-22",
+  "version": "1.9",
+  "date": "2026-12-23",
   "changes": [
-    "Trang truyền Wi-Fi / USB (máy tính, Android, iPhone) tự hiện tệp và thư mục ẩn khi trên máy đã bật Cài đặt → Tệp ẩn. Trước đây phải tick riêng ô Hiện tệp ẩn trên trang.",
-    "Hộp Chọn thư mục khác trên thẻ có thêm ô Hiện tệp ẩn, để chọn thư mục ẩn làm nơi nhận tệp.",
-    "Ô Hiện tệp ẩn trên trang vẫn bật / tắt được riêng cho lần mở trang đó, không làm đổi cài đặt trên máy.",
-    "Sửa lỗi hiếm khi khởi động: worker ghi tệp báo sẵn sàng trong một bước.",
-    "Giữ các chức năng của 1.7: thư mục hệ thống sửa được, chỉ khóa thư mục của NXT Retro File (.nxtfile, thùng rác) và cảnh báo trước khi xóa."
+    "ROM Stock (Brick Pro, Smart Pro S): xem nhạc và phim trong File dùng đúng mức âm lượng của máy, giống launcher. Trước đây File tự giảm còn 80% và giữ một mức riêng.",
+    "ROM Stock: ↑↓ khi đang xem nhạc hoặc phim chỉnh thẳng âm lượng máy theo 20 nấc và hiện thông báo âm lượng của máy. Mức đã chỉnh được giữ sau khi đóng File.",
+    "Màn nghe nhạc hiện phần trăm âm lượng thật của máy, đổi theo cả khi bấm phím âm lượng bên hông.",
+    "Đồng hồ trong File đổi đúng lúc sang phút, kể cả sau khi máy ngủ dậy. Trước đây có thể chậm tới 30 giây.",
+    "Màn nghe nhạc chỉ vẽ lại khi thời gian, thanh chạy hoặc trạng thái thay đổi, tạm dừng thì không vẽ. Trước đây luôn vẽ lại liên tục nên tốn pin."
   ],
   "notes": [
-    "Bật Tệp ẩn trên máy rồi mới mở trang. Nếu trang đang mở, bấm Làm mới.",
-    ".system, .userdata, .tmp_update là nơi ROM lưu tệp khởi động, cài đặt và dữ liệu. Nên chép một bản dự phòng ra máy tính trước khi sửa hoặc xóa.",
-    "Máy có mã PIN truy cập trang Wi-Fi / USB cũng thấy được các thư mục ẩn khi Tệp ẩn đang bật. Tắt chia sẻ khi không dùng.",
-    "Từ bản 1.1, 1.2, 1.5, 1.6 hoặc 1.7: vào Cài đặt → Cập nhật OTA, bấm A để kiểm tra, Y để tải, rồi A để cài. Dữ liệu trong thư mục data được giữ nguyên.",
-    "Có đủ gói Brick Pro (Stock, NX Redux, NextUI, muOS, KNULLI) và Smart Pro S (Stock, NX Redux). Đã kiểm tra bằng phần mềm / giả lập ARM64; chưa thử trên tất cả ROM của máy thật."
+    "NX Redux, NextUI, muOS và KNULLI giữ âm lượng xem trước như bản 1.8; đồng hồ và phần giảm vẽ có trên mọi ROM.",
+    "Vì tiếng không còn bị giảm 20%, nhạc và phim trong File có thể to hơn bản cũ ở cùng một mức âm lượng máy.",
+    "Từ bản 1.1, 1.2 hoặc 1.5 đến 1.8: vào Cài đặt → Cập nhật OTA, bấm A để kiểm tra, Y để tải, rồi A để cài. Dữ liệu trong thư mục data được giữ nguyên.",
+    "Có đủ gói Brick Pro (Stock, NX Redux, NextUI, muOS, KNULLI) và Smart Pro S (Stock, NX Redux). Đã kiểm tra bằng phần mềm / giả lập ARM64; chưa thử trên máy thật."
   ]
 }

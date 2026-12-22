@@ -19,7 +19,7 @@ sh tools/build.sh
 "$GO" build -buildvcs=false -o build/nxt-file-worker-host ./worker
 "$GO" test -buildvcs=false -race ./worker > build/tests-race.log
 "$GO" vet -buildvcs=false ./worker > build/vet.log
-cc -O2 -std=gnu11 -I"$SDK_USR/usr/include/SDL2" -I"$SDK_USR/usr/include/freetype2" src/main.c src/client.c src/ui.c src/qrcodegen.c src/features.c src/book.c $(pkg-config --libs sdl2 freetype2) -lm -ldl -pthread -o build/nxt-file-host
+cc -O2 -std=gnu11 -I"$SDK_USR/usr/include/SDL2" -I"$SDK_USR/usr/include/freetype2" src/main.c src/client.c src/ui.c src/qrcodegen.c src/features.c src/book.c src/level.c $(pkg-config --libs sdl2 freetype2) -lm -ldl -pthread -o build/nxt-file-host
 python3 tools/package.py --stage
 python3 tests/rom_launchers.py
 python3 tests/native_smoke.py
@@ -62,4 +62,17 @@ if [ ! -f "$SDK_CACHE/sdl-dummy/lib/libSDL2.so" ]; then
 fi
 python3 tests/arm64_programs.py --qemu "$(command -v qemu-aarch64)" --sysroot "$SDK_ROOT/aarch64-linux-gnu/libc" --sdl "$SDK_CACHE/sdl-dummy/lib"
 python3 tests/performance_native.py --qemu "$(command -v qemu-aarch64)" --sysroot "$SDK_ROOT/aarch64-linux-gnu/libc" --sdl "$SDK_CACHE/sdl-dummy/lib"
+if [ ! -f "$SDK_CACHE/sdl-loop/lib/libSDL2.so" ]; then
+ [ -d "$SDK_CACHE/SDL2-2.26.1" ] || tar -xf "$SDK_CACHE/SDL2-2.26.1.tar.gz" -C "$SDK_CACHE"
+ mkdir -p "$SDK_CACHE/sdl-loop-build"
+ (
+  cd "$SDK_CACHE/sdl-loop-build"
+  CC="$SDK_ROOT/bin/aarch64-linux-gnu-gcc" ../SDL2-2.26.1/configure --host=aarch64-linux-gnu --prefix="$SDK_CACHE/sdl-loop" --disable-static --disable-haptic --disable-sensor --disable-power --disable-x11 --disable-wayland --disable-video-kmsdrm --disable-video-opengl --disable-video-opengles --disable-video-vulkan --disable-alsa --disable-pulseaudio --disable-jack --disable-sndio --disable-libudev --disable-dbus --disable-ibus
+  make -j2
+  make install
+ )
+fi
+sh tests/build_level_tools.sh
+python3 tests/levels_native.py
+python3 tests/levels_native.py --qemu "$(command -v qemu-aarch64)" --sysroot "$SDK_ROOT/aarch64-linux-gnu/libc" --sdl "$SDK_CACHE/sdl-loop/lib" --ui build/nxt-file.elf --report build/levels-arm64.json
 python3 tools/package.py --out "$ROOT/release"
